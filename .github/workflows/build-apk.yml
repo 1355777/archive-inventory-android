@@ -24,12 +24,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: false
 
-      - name: Accept Android SDK licenses
+      - name: Accept SDK licenses
+        shell: bash
         run: |
           yes | sdkmanager --licenses
+
+      - name: Install Android platform tools
+        run: |
+          sdkmanager "platform-tools"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
