@@ -1,0 +1,30 @@
+name: Install Archive Android Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -q ArchiveAndroid_Project_New.zip -d extracted
+          cp -a extracted/ArchiveAndroid_New/. .
+          rm -rf extracted
+          rm -f ArchiveAndroid_Project_New.zip
+
+      - name: Save files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Install Android project files" || echo "No changes"
+          git push
