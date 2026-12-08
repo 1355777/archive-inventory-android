@@ -1,3 +1,4 @@
+
 name: Install Archive Android Project
 
 on:
@@ -11,21 +12,28 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
-      - name: Extract project
+      - name: Extract Android project
         run: |
           unzip -q ArchiveAndroid_Project_New.zip -d extracted
           cp -a extracted/ArchiveAndroid_New/. .
           rm -rf extracted
           rm -f ArchiveAndroid_Project_New.zip
+
+          # Remove the APK workflow for now.
+          # It will be created manually in GitHub later.
           rm -f .github/workflows/build-apk.yml
 
-      - name: Save files
+      - name: Commit project files
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add -A
-          git commit -m "Install Android project files" || echo "No changes"
+          git commit -m "Install Android project files" || echo "No changes to commit"
           git push
+          
