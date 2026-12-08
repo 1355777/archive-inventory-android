@@ -1,0 +1,1757 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام جرد الأرشيف</title>
+<style>
+:root{--navy:#14263d;--gold:#c49a45;--bg:#f3f5f8;--ink:#1d2939;--muted:#667085}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,#102238,#203e5e);color:#fff;padding:20px 18px;border-bottom:4px solid var(--gold)}
+h1{font-size:23px;margin:0 0 7px}.sub{color:#d5dfeb;font-size:13px}
+.wrap{max-width:1500px;margin:auto;padding:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:14px;box-shadow:0 2px 8px #1018280a}
+.card small{color:var(--muted)}.num{font-size:24px;font-weight:bold;color:var(--navy);margin-top:7px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+input,select,button{font:inherit;border-radius:8px;padding:10px;border:1px solid #d0d5dd;background:#fff}
+input{flex:1;min-width:190px}button{cursor:pointer;background:var(--navy);color:white;border-color:var(--navy)}
+button.secondary{background:#fff;color:var(--navy)}button.danger{background:#a52a2a;border-color:#a52a2a}
+.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 10px}
+.tab{white-space:nowrap;background:#e8edf3;color:#24364b;border:0}.tab.active{background:var(--gold);color:#fff}
+.panel{background:#fff;border:1px solid #e4e7ec;border-radius:12px;overflow:hidden}
+.panelhead{padding:14px;border-bottom:1px solid #eaecf0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tablewrap{overflow:auto;max-height:65vh}table{border-collapse:collapse;width:100%;min-width:850px;font-size:13px}
+th,td{padding:10px;border-bottom:1px solid #eaecf0;text-align:right;vertical-align:top;max-width:360px;white-space:pre-wrap;overflow-wrap:anywhere}
+th{position:sticky;top:0;background:#edf1f6;color:#25364b;z-index:1}
+tr:hover td{background:#fbfcfe}.actions{white-space:nowrap}.actions button{padding:6px 9px;font-size:12px}
+.note{padding:12px;color:var(--muted);font-size:12px;line-height:1.8}
+dialog{border:0;border-radius:14px;width:min(720px,94vw);max-height:90vh;padding:0;box-shadow:0 15px 60px #0004}
+dialog::backdrop{background:#10182899}.modalhead{padding:15px;background:var(--navy);color:#fff}
+.formgrid{padding:15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;overflow:auto;max-height:65vh}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.field input,.field textarea{width:100%}.field textarea{font:inherit;padding:9px;border:1px solid #d0d5dd;border-radius:8px;min-height:70px}
+.modalfoot{padding:12px 15px;border-top:1px solid #eee;display:flex;gap:8px;justify-content:flex-start}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.import-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px}.import-grid label{font-size:12px;color:#475467}.import-grid select{width:100%;margin-top:4px}.preview-wrap{overflow:auto;max-height:220px;padding:0 14px}.preview-wrap table{min-width:600px}.import-options{display:flex;flex-wrap:wrap;gap:14px;padding:12px 14px;background:#f7f8fa}.import-options label{font-size:13px}.import-actions{display:flex;gap:8px;padding:12px 14px;flex-wrap:wrap}@media(max-width:600px){.import-grid{grid-template-columns:1fr}}
+@media(max-width:600px){header{padding:16px}.wrap{padding:10px}.num{font-size:20px}.panelhead{align-items:stretch}}
+@media print{body{background:#fff;color:#000}header,.cards,.tabs,.toolbar,.panelhead,.note,.actions,.no-print{display:none!important}.wrap{max-width:none;padding:0;margin:0}.panel{border:0;overflow:visible}.tablewrap{overflow:visible;max-height:none}table{width:100%;min-width:0;border-collapse:collapse;font-size:9pt}th,td{border:1px solid #555;padding:5px;max-width:none;white-space:pre-wrap}th{position:static;background:#eee!important;color:#000;print-color-adjust:exact}.print-heading{display:block!important;text-align:center;font-weight:bold;margin:0 0 10px}.label-sheet{width:100%;border:2px solid #111;padding:8mm;margin:0 auto;page-break-after:always;break-after:page}.label-sheet:last-child{page-break-after:auto;break-after:auto}.label-table{width:100%;table-layout:fixed;font-size:10pt}.label-table th{background:#eee!important}.label-table td,.label-table th{border:1px solid #222;padding:6px;overflow-wrap:anywhere}.label-top{display:flex;justify-content:space-between;font-weight:bold;margin-bottom:8px}.print-only{display:block!important}}
+</style><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script>(function(){const __mods={"QRCode/QRMode.js":function(module,exports,__req){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+},"QRCode/QR8bitByte.js":function(module,exports,__req){
+var QRMode = __req("QRCode/QRMode.js");
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	// Encode Arabic and all Unicode text as UTF-8 bytes before writing QR data.
+	// The QR library stores each character in 8 bits, so raw UTF-16 would corrupt Arabic.
+	this.data = unescape(encodeURIComponent(String(data)));
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+},"QRCode/QRMath.js":function(module,exports,__req){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+},"QRCode/QRPolynomial.js":function(module,exports,__req){
+var QRMath = __req("QRCode/QRMath.js");
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+},"QRCode/QRMaskPattern.js":function(module,exports,__req){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+},"QRCode/QRUtil.js":function(module,exports,__req){
+var QRMode = __req("QRCode/QRMode.js");
+var QRPolynomial = __req("QRCode/QRPolynomial.js");
+var QRMath = __req("QRCode/QRMath.js");
+var QRMaskPattern = __req("QRCode/QRMaskPattern.js");
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+},"QRCode/QRErrorCorrectLevel.js":function(module,exports,__req){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+},"QRCode/QRRSBlock.js":function(module,exports,__req){
+var QRErrorCorrectLevel = __req("QRCode/QRErrorCorrectLevel.js");
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+},"QRCode/QRBitBuffer.js":function(module,exports,__req){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+},"QRCode/index.js":function(module,exports,__req){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = __req("QRCode/QR8bitByte.js");
+var QRUtil = __req("QRCode/QRUtil.js");
+var QRPolynomial = __req("QRCode/QRPolynomial.js");
+var QRRSBlock = __req("QRCode/QRRSBlock.js");
+var QRBitBuffer = __req("QRCode/QRBitBuffer.js");
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+}};const __cache={};function __req(id){if(__cache[id])return __cache[id].exports;const m=__cache[id]={exports:{}};__mods[id](m,m.exports,__req);return m.exports;}window.ArchiveQR=__req("QRCode/index.js");})();</script></head><body>
+<header><h1>نظام جرد الأرشيف</h1><div class="sub">السجل المدمج الكامل — حفظ محلي على هذا الجهاز</div></header>
+<div class="wrap">
+<div class="cards" id="stats"></div>
+<div class="tabs" id="tabs"></div>
+<div class="toolbar"><input id="search" placeholder="ابحث في جميع الأعمدة، ومنها رقم العلبة..."><button onclick="openAdd()">＋ إضافة سجل</button><button class="secondary" onclick="printList(false)">طباعة القائمة كاملة</button><button class="secondary" onclick="chooseFilteredPrint()">طباعة التصفية</button><button class="secondary" onclick="openSmartReports()">التقارير والبحث المتقدم</button><button class="secondary" onclick="manageBoxes()">إدارة العلب</button><button class="secondary" onclick="openBoxStocktake()">مطابقة الجرد الفعلي</button><button class="secondary" onclick="openStocktakeReport()">تقرير فروقات الجرد</button><button class="secondary" onclick="openUnassignedRecords()">مراجعة الملفات دون رقم علبة</button><button class="secondary" onclick="openLoans()">الإعارة والإرجاع</button><button class="secondary" onclick="loanReport()">تقرير الحركة</button><button class="secondary" onclick="openQRTools()">رموز QR للعلب</button><button class="secondary" onclick="showDuplicates()">كشف التكرار</button><button class="secondary" onclick="exportCSV()">تصدير CSV</button><button class="secondary" onclick="document.getElementById('excelFile').click()">استيراد ملف Excel</button><input id="excelFile" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importExcelFile(this)"><button class="secondary" onclick="openAudit()">سجل التعديلات</button><button class="secondary" onclick="exportBackup()">نسخة احتياطية</button><button class="secondary" onclick="document.getElementById('backupFile').click()">استرجاع نسخة</button><input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)"><button class="secondary" onclick="resetData()">استعادة بيانات الملف الأصلية</button></div>
+<div id="printHeading" class="print-heading" style="display:none"></div><section class="panel"><div class="panelhead"><strong id="sheetTitle"></strong><span id="count" class="sub" style="color:#667085"></span></div><div class="tablewrap" id="table"></div><div class="note">أضيف حقل رقم العلبة لكل سجل. يمكنك طباعة القائمة كاملة أو نتائج البحث، أو طباعة ملصقات جميع نتائج التصفية دفعة واحدة؛ لكل ملف ملصق مستقل داخل إطار بعناوين كبيرة. تحفظ التعديلات محلياً على هذا الجهاز ولا ترسل إلى خادم.</div></section>
+</div>
+<dialog id="editor"><div class="modalhead"><strong id="editTitle">بيانات السجل</strong></div><div class="formgrid" id="fields"></div><div class="modalfoot"><button onclick="saveRecord()">حفظ</button><button class="secondary" onclick="editor.close()">إلغاء</button></div></dialog>
+<dialog id="importPreview"><div class="modalhead"><strong>مراجعة استيراد Excel</strong><div id="importSummary" style="font-size:12px;margin-top:5px"></div></div><div class="note">طابق كل عمود من الملف مع الحقل المناسب. يمكنك إنشاء حقول جديدة، ومراجعة عينة من البيانات قبل اعتمادها.</div><div id="importMapping" class="import-grid"></div><div class="preview-wrap" id="importSample"></div><div class="import-options"><label><input type="radio" name="importMode" value="append" checked> إضافة إلى السجلات الحالية</label><label><input type="radio" name="importMode" value="replace"> استبدال السجلات الحالية</label><label><input type="checkbox" id="skipDuplicates" checked> تجاهل السجلات المكررة</label></div><div class="import-actions"><button onclick="commitExcelImport()">اعتماد الاستيراد</button><button class="secondary" onclick="importPreview.close()">إلغاء</button></div></dialog>
+<dialog id="boxesDialog"><div class="modalhead"><strong>إدارة العلب ومحتوياتها</strong><div id="boxesSummary" style="font-size:12px;margin-top:5px"></div></div><div class="note">اختر رقم العلبة لعرض جميع السجلات المرتبطة بها. يمكنك طباعة قائمة محتويات العلبة.</div><div style="padding:10px 12px"><button class="secondary" onclick="openBoxLocationReport()">تقرير مواقع العلب</button></div><div id="boxesList" style="padding:12px;max-height:65vh;overflow:auto"></div><div class="modalfoot"><button class="secondary" onclick="boxesDialog.close()">إغلاق</button></div></dialog>
+<dialog id="boxLocationReportDialog" style="width:min(1050px,96vw);max-height:92vh"><div class="modalhead"><strong>تقرير مواقع العلب</strong><div id="boxLocationSummary" class="sub"></div></div><div class="formgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;padding:12px"><div class="field"><label>بحث برقم العلبة أو الموقع</label><input id="boxLocationQuery" oninput="renderBoxLocationReport()" placeholder="اكتب رقم العلبة أو اسم الموقع" style="width:100%"></div><div class="field"><label>حالة الموقع</label><select id="boxLocationFilter" onchange="renderBoxLocationReport()" style="width:100%"><option value="all">كل العلب</option><option value="located">لها موقع محدد</option><option value="unknown">موقع غير محدد</option></select></div></div><div id="boxLocationOutput" style="padding:10px;max-height:58vh;overflow:auto"></div><div class="modalfoot"><button class="secondary" onclick="printBoxLocationReport()">طباعة التقرير</button><button class="secondary" onclick="exportBoxLocationReport()">تصدير Excel / CSV</button><button class="secondary" onclick="boxLocationReportDialog.close()">إغلاق</button></div></dialog>
+<dialog id="loansDialog"><div class="modalhead"><strong>إدارة الإعارة والإرجاع</strong><div id="loansSummary" style="font-size:12px;margin-top:5px"></div></div><div class="formgrid"><div class="field"><label>السجل المراد إعارته</label><select id="loanRecord" style="width:100%"></select></div><div class="field"><label>اسم المستعير / المصلحة</label><input id="loanBorrower" style="width:100%"></div><div class="field"><label>تاريخ الإعارة</label><input id="loanDate" type="date" style="width:100%"></div><div class="field"><label>تاريخ الإرجاع المتوقع</label><input id="loanDue" type="date" style="width:100%"></div><div class="field"><label>ملاحظات</label><textarea id="loanNotes"></textarea></div></div><div class="import-actions"><button onclick="saveLoan()">تسجيل الإعارة</button><button class="secondary" onclick="renderLoans()">تحديث القائمة</button></div><div id="loansList" style="padding:12px;max-height:40vh;overflow:auto"></div><div class="modalfoot"><button class="secondary" onclick="loansDialog.close()">إغلاق</button></div></dialog>
+<dialog id="boxMoveDialog"><div class="modalhead"><strong>تسجيل موقع / نقل العلبة</strong><div id="boxMoveTitle" style="font-size:12px;margin-top:5px"></div></div><div class="formgrid"><div class="field"><label>الموقع الحالي</label><input id="boxMoveFrom" readonly style="width:100%"></div><div class="field"><label>الموقع الجديد</label><input id="boxMoveTo" placeholder="مثال: قاعة الأرشيف - الرف 03" style="width:100%"></div><div class="field"><label>تاريخ الحركة</label><input id="boxMoveDate" type="date" style="width:100%"></div><div class="field"><label>سبب النقل / ملاحظات</label><input id="boxMoveNote" placeholder="نقل، ترتيب، جرد..." style="width:100%"></div></div><div class="import-actions"><button onclick="saveBoxMove()">حفظ الحركة</button><button class="secondary" onclick="renderBoxMoveHistory()">عرض سجل الحركات</button></div><div id="boxMoveHistory" style="padding:12px;max-height:35vh;overflow:auto"></div><div class="modalfoot"><button class="secondary" onclick="boxMoveDialog.close()">إغلاق</button></div></dialog>
+<dialog id="stocktakeDialog" style="width:min(1050px,96vw);max-height:92vh"><div class="modalhead"><strong>مطابقة الجرد الفعلي للعلب</strong><div id="stocktakeSummary" class="sub"></div></div><div class="note">قارن عدد الملفات المسجلة في التطبيق مع العدد الذي وجدته فعلياً داخل كل علبة. أدخل العدد الفعلي ثم احفظ المطابقة. لا يتم تعديل سجلات الملفات تلقائياً.</div><div id="stocktakeList" style="max-height:60vh;overflow:auto;padding:10px"></div><div class="modalfoot"><button class="secondary" onclick="exportStocktakeCSV()">تصدير نتيجة المطابقة</button><button class="secondary" onclick="stocktakeDialog.close()">إغلاق</button></div></dialog>
+<dialog id="unassignedDialog" style="width:min(1050px,96vw);max-height:92vh"><div class="modalhead"><strong>مراجعة الملفات دون رقم علبة</strong><div id="unassignedSummary" class="sub"></div></div><div class="note">تظهر هنا السجلات التي لا تحمل رقم علبة. أدخل رقم العلبة لكل سجل ثم احفظ إسناده. لن يتم حذف أي سجل أو تغيير بقية حقوله.</div><div id="unassignedList" style="padding:10px;max-height:62vh;overflow:auto"></div><div class="modalfoot"><button class="secondary" onclick="unassignedDialog.close()">إغلاق</button></div></dialog>
+<dialog id="stocktakeReportDialog" style="width:min(1100px,96vw);max-height:92vh"><div class="modalhead"><strong>تقرير فروقات الجرد الفعلي</strong><div id="stocktakeReportSummary" class="sub"></div></div><div class="formgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;padding:12px"><div class="field"><label>حالة المطابقة</label><select id="stocktakeStatusFilter" onchange="renderStocktakeReport()" style="width:100%"><option value="all">كل الحالات</option><option value="matched">مطابق</option><option value="short">نقص</option><option value="over">زيادة</option><option value="pending">لم تتم المطابقة</option></select></div><div class="field"><label>بحث برقم العلبة</label><input id="stocktakeBoxFilter" oninput="renderStocktakeReport()" placeholder="اكتب رقم العلبة" style="width:100%"></div></div><div id="stocktakeReportOutput" style="padding:10px;max-height:58vh;overflow:auto"></div><div class="modalfoot"><button class="secondary" onclick="printStocktakeReport()">طباعة التقرير</button><button class="secondary" onclick="exportStocktakeReportCSV()">تصدير Excel / CSV</button><button class="secondary" onclick="stocktakeReportDialog.close()">إغلاق</button></div></dialog><dialog id="qrDialog"><div class="modalhead"><strong>رمز QR للعلبة</strong></div><div style="padding:16px"><label>اختر رقم العلبة</label><select id="qrBoxSelect" style="width:100%;margin:8px 0" onchange="makeBoxQR()"></select><div id="qrCanvas" style="display:flex;justify-content:center;padding:18px;background:white;min-height:220px"></div><div class="import-actions"><button onclick="printBoxQR()">طباعة الرمز</button><button class="secondary" onclick="startQRScan()">تشغيل الكاميرا</button><button class="secondary" onclick="toggleQRTorch()" id="qrTorchBtn" style="display:none">تشغيل الفلاش</button><button class="secondary" onclick="document.getElementById('qrImageFile').click()">قراءة QR من صورة</button><button class="secondary" onclick="stopQRScan();qrDialog.close()">إغلاق</button></div><input id="qrImageFile" type="file" accept="image/*" capture="environment" style="display:none" onchange="scanQRImage(this)"><video id="qrVideo" playsinline muted style="display:none;width:100%;max-height:260px;background:#111;border-radius:10px"></video><div id="qrScanResult" class="note" aria-live="polite"></div><p class="note">تتم القراءة داخل الجهاز دون إرسال الصور أو الرمز إلى أي خادم. يلزم السماح بالكاميرا وفتح الصفحة عبر HTTPS أو من سياق آمن. إذا لم يدعم المتصفح القراءة، يمكنك اختيار صورة للرمز.</p></div></dialog>
+<dialog id="attachDialog"><div class="modalhead"><strong>مرفقات السجل</strong><div id="attachTitle" style="font-size:12px;margin-top:5px"></div></div><div style="padding:14px"><input id="attachFiles" type="file" multiple accept="image/*,.pdf" style="width:100%"><div class="note">تُحفظ المرفقات داخل مساحة التخزين المحلية للمتصفح على هذا الجهاز. لا تُرفع إلى خادم.</div><div class="import-actions"><button onclick="saveAttachments()">حفظ المرفقات</button><button class="secondary" onclick="attachDialog.close()">إغلاق</button></div><div id="attachList"></div></div></dialog>
+<dialog id="auditDialog"><div class="modalhead"><strong>سجل التعديلات والحركات</strong><div id="auditSummary" style="font-size:12px;margin-top:5px"></div></div><div class="import-actions" style="padding:12px"><button class="secondary" onclick="exportAudit()">تصدير السجل CSV</button><button class="danger" onclick="clearAudit()">مسح سجل التعديلات</button></div><div id="auditList" style="padding:12px;max-height:60vh;overflow:auto"></div><div class="modalfoot"><button class="secondary" onclick="auditDialog.close()">إغلاق</button></div></dialog><dialog id="duplicatesDialog"><div class="modalhead"><strong>السجلات المحتمل تكرارها</strong><div id="duplicatesSummary" style="font-size:12px;margin-top:5px"></div></div><div id="duplicatesList" style="padding:12px;max-height:65vh;overflow:auto"></div><div class="modalfoot"><button class="secondary" onclick="duplicatesDialog.close()">إغلاق</button></div></dialog>
+<script>
+const ORIGINAL=[{"name":"السجل المدمج الكامل","headers":["رقم","رقم العقد / الصفقة / الاتفاقية / دفتر الشروط","رقم العملية","عنوان العملية / المشروع / الحصة","المتعامل المتعاقد / المنجز","رقم العلبة"],"rows":[["","دفتر الشروط رقم: 41/م ت ع/2022 (تأشيرة رقم: 2022/44 بتاريخ 14 فيفري 2022، ","غير مذكور","دراسة ومتابعة إنجاز متوسطة نمط 07 بحي سكرة، بلدية الرويسات","",""],["","صفقة رقم: 2022/156","NE5-623-8-262-130-22-01","دراسة ومتابعة إنجاز متوسطة نمط 07 بحي سكرة، بلدية الرويسات","Atelier Des Etudes Techniques AZZI MOHAMED LAMINE",""],["","الصفقة رقم: 2017/98  ","2.62.4.FSDRS.421.2012","إنجاز وتجهيز 02 مجمعات مدرسية صنف C1 بحاسي مسعود (موضوع الصفقة: إنجاز مجمع مدرسي بالمدرسة الجديدة حاسي مسعود، حصة 01: مجمع مدرسي أ)","شركة الإخوة قواميد لأشغال البناء والكهرباء",""],["","صفقة رقم: 2023/08 ","2021/45","إنجاز 06 أقسام توسعة بالمدرسة الابتدائية بور الهيشة","مسير مؤسسة عقار الجنوب بن علي خالد",""],["","صفقة رقم: 2022/188 ","برنامج: 2021/46","إنجاز 20 قسم توسعة عبر ابتدائيات الولاية (الحصة رقم 02: إنجاز 04 أقسام توسعة بابتدائية أبيكر عمر حي فارس ورقلة)","مؤسسة أشغال البناء في مختلف مراحله \"سهيلية بوعلام\"",""],["","الصفقة رقم: 144/2020 ","NF5.621.8.262.130.09.22","دراسة وإنجاز المكتبة المركزية 1000 مقعد بالقطب الجامعي الجديد ورقلة (حصة رقم 02: السلك الثانوي)","EURL MTB SUD MESSAOUDI AHMED TEKKI-DDINE",""],["","الصفقة رقم: 144/2020 ","غير واضح (مكرر للمصدر 56)","دراسة وإنجاز المكتبة المركزية 1000 مقعد بالقطب الجامعي الجديد ورقلة (حصة رقم 02: السلك الثانوي)","EURL MTB SUD MESSAOUDI AHMED TEKKI-DDINE",""],["","صفقة رقم: 2020/60","غير مذكور","دراسة التكييف ومتابعة إنجاز متوسطة ب5 بطيبت (أم الزباد)","Atelier Des Etudes Techniques AZZI MOHAMED LAMINE",""],["","استشارة رقم: 06/2019 ","غير مذكور","دراسة التكييف والمتابعة لإنجاز 01 مدرسة ابتدائية نمط D + مسكن إلزامي + مطعم مدرسي بحي 3","",""],["","صفقة رقم: 2014/07 (تأشيرة رقم: 2014/08 بتاريخ 22 جانفي 2014)","NK5.622.1.262.130.11.02","متابعة إنجاز وتجهيز ثانوية صنف 800/200 وجبة بالحجيرة (القراف) - حصة: الكهرباء","مؤسسة أشغال البناء والكهرباء خمقاني عبد الباسط",""],["","الصفقة رقم: 2012/13 المؤرخة في 2012/01/19","NK 5.623.5.262.130.10.01","إنجاز مدرسة أساسية قاعدة 05 بالنزلة (حصة 01: الجناح البيداغوجي (أ) + الإدارة)","مقاولة أشغال البناء كافي رياض (KAGR)",""],["","صفقة رقم: 2013/174 (تأشيرة رقم: 2013/255 بتاريخ 09 جويلية 2013)","NF5.623.5.262.130.09.01","إنجاز إكمالية قاعدة 07 الطيبات (حصة التهيئة الخارجية + السور)","محمدي للخدمات العامة ام جي اس",""],["","ختم لجنة فتح الأظرفة بتاريخ 28 جوان 2015","غير مذكور (عنوان العملية: تجهيز وإنجاز وحدتين للكشف)","إنجاز وحدة للكشف بثانوية المصالحة ورقلة","بن عرمة السعيد",""],["","صفقة رقم: 2021/185 ","NE.5.623.4.262.21.02","إنجاز مدرسة ابتدائية صنف (د) بورقلة","مقاولة قايد توفيق لأشغال البناء",""],["","اتفاقية رقم: 98/2013 بتاريخ 10 سبتمبر 2013","NF5.621.8.262.130.09.02","دراسة التكييف ومتابعة إنجاز المكتبة المركزية 1000 مقعد بالقطب الجامعي الجديد ورقلة","Société Civile Professionnelle d'Architectes SCPA/SAZA",""],["","صفقة رقم: 2014/244 (تأشيرة رقم: 2014/318 بتاريخ 08 أكتوبر 2014)","NK 5.622.1.262.130.13.01","إنجاز ثانوية صنف 200/800 وجبة بأنقوسة (حصة رقم 03: التهيئة الخارجية)","مؤسسة الأشغال العمومية وطرق المطارات حجاج عدلاني",""],["","صفقة رقم: 2014/182 (تأشيرة رقم: 2014/261 بتاريخ 27 أوت 2014)","NK 5.622.1.262.130.13.01","إنجاز ثانوية نمط 800/200 وجبة بأنقوسة (حصة رقم 02: السكنات الوظيفية)","ENTREPRISE DES TRAVAUX DE CONSTRUCTION CHAIB BRAHIM BEN EL AKHDER",""],["","صفقة رقم: 2021/168 ","برنامج: 2021/400/وم","إعادة تأهيل وتهيئة المقار التي تحتضن المصالح الخارجية على مستوى الولاية الجديدة تقرت (حصة رقم 05: تهيئة وترميم مديرية الري)","مؤسسة الأشغال العمومية الكبرى والري - بوخلخال أسامة",""],["","صفقة رقم: 2015/278","SF 5.853.8.262.130.07.03","إنجاز مرقد للعزاب 100 سرير بتقرت (العدالة)","ENTREPRISE DE TRAVAUX DES BATIMENTS DAHANA FOUZIA",""],["","غير مذكور","NK5.622.1.262.130.13.01","إنجاز ثانوية صنف 200/800 وجبة بأنقوسة (حصة: إنجاز قاعة الرياضة)","ش.ذ.م.م أولاد لحلال مؤسسة أشغال البناء في مختلف مراحله",""],["","دفتر الشروط رقم: 2017/137","NK 5.623.5.262.130.12.02","إنجاز إكمالية قاعدة 05 بورقلة (حي القارة بني ثور) - حصة 01: الجناح البيداغوجي + الإدارة / حصة 02: الكهرباء / حصة رقم 03: السكنات الوظيفية","ك.ح.م.د.ش.ل.ب.ك",""],["","غير مذكور","N° 621.1.232.130.10.02","دراسة التكييف ومتابعة إنجاز 6000 سرير بورقلة","Société Civile Professionnelle d'Architectes SCPA/SAZA",""],["","صفقة رقم: 2012/28 (سنة التسجيل: 2013)","CF 5.622.8.262.07.03","إنجاز قاعة للرياضة بثانوية التوميات","المقاولة: صقر عبد الغاني (مكتب الدراسات: ضيف عبد الحكيم)",""],["","صفقة رقم: 172 (سنة التسجيل: 2014)","NF 5.621.8.262.130.09.03","إنجاز مدرج بـ 600 مقعد بالقطب الجامعي الجديد بـ... (حصة رقم 01: الأشغال الكبرى)","المقاولة: فقلو عطالله (مكتب الدراسات: نبار عمر)",""],["","صفقة رقم: .../2020","NE5.621.5.262.130.20.01","دراسة، متابعة، إعادة تأهيل وترميم الإقامات الجامعية لولاية ورقلة (حصة: إعادة تأهيل وترميم الإقامة الجامعية عمار أبو عبد الكافي)","مؤسسة أشغال البناء في مختلف مراحله \"قد ميلود\"",""],["","دفتر الشروط رقم: 217 (سنة 2015، تأشيرة رقم: 2015/247 بتاريخ 06 ديسمبر 2015)","NK 5.623.5.262.130.12.02","إنجاز وتجهيز إكمالية قاعدة 05 بورقلة (حي القارة بني ثور) - حصة 01: الجناح البيداغوجي + الإدارة / حصة 02: السكنات الوظيفية / حصة 03: الكهرباء","ح.م.د.ج.م.ب.ك",""],["","صفقة رقم: غير مذكور","NF5.855.8.262.130.08.01","إنجاز مقر المفتشية الفرعية للجمارك بورقلة (حصة 01: الإدارة)","المقاولة: قايد توفيق (مكتب الدراسات: جلول يزيد)",""],["","صفقة رقم: 2013/225 (تأشيرة رقم: 2013/330 بتاريخ 12 سبتمبر 2013)","NF5.621.8.262.130.09.03","دراسة وإنجاز إدارة بالقطب الجامعي الجديد (دراسة ومتابعة الإدارة بالقطب الجامعي الجديد)","مكتب نبار عمر للدراسات التقنية المتعددة الاختصاصات",""],["","تأشيرة رقم: 2016/33 بتاريخ 2016/03/30","NF5.623.5.262.130.08.03","دراسة وبناء إكمالية قاعدة 05 بالرويسات (إنجاز إكمالية قاعدة 05 بالرويسات - حصة رقم 02: السكنات الوظيفية)","المقاولة: الإخوة قواميد",""],["","تأشيرة دفتر الشروط: 2021/184 بتاريخ 2021/11/09","NK5.621.5.262.130.12.01","متابعة إنجاز 1500 سرير للأيواء (مشروع إنجاز إقامة جامعية 1500 سرير - حصة رقم 06: إنجاز ملعب ماتيكو + بناء وتجهيزات خزان مائي + غرفة الحارس)","مقاولة: شعيب نورة",""],["","تأشيرة دفتر الشروط رقم: 2016/148 بتاريخ 2016/11/23","NF5.621.5.262.130.12.01","متابعة إنجاز 1500 سرير للإيواء (مشروع إنجاز إقامة جامعية 1500/500 سرير للإيواء - حصة: الجناح الإداري + الورشة والمخزن)","المقاولة: نعام محمد الأمين",""],["","صفقة رقم: 2022/20 (تأشيرة رقم: 2022/30 بتاريخ 07 فيفري 2022، ومؤشر المراقب المالي رقم 1853 بتاريخ 2022/02/19)","برنامج: 2021/400م","تأهيل وتهيئة المقار التي تحتضن المصالح الخارجية على مستوى الولاية الجديدة تقرت الشطر الثاني (حصة 03: تهيئة وترميم حظيرة + المطعم والمطبخ بمقر الولاية)","مؤسسة رفو أزبي آل سولفيان \"رفو أزبي علي\"",""],["","غير مذكور","برنامج: 2022/29","إنجاز 15 قاعة للدراسة بالمدارس الابتدائية عبر الولاية (حصة رقم 01: إنجاز 04 أقسام + سلالم بالمدرسة الابتدائية خنقاوي الهاشمي ورقلة)","SARL BZ TOP SERVICES",""],["","غير مذكور (مصدر التمويل: الصندوق الخاص بتنمية مناطق الجنوب)","1998/FSDRS.199/2019","إنجاز ثانوية صنف 800/200 وجبة بورقلة (بامنديل) - حصة رقم 03: إنجاز قاعة الرياضة","مؤسسة أشغال البناء، الكهرباء والري \"خود ميسة زكريا\"",""],["","استشارة رقم: 03 (محضر رقم: 2022/18، إيداع العروض: 05 أفريل 2022)","SF5.853.3.262.130.06.01","إنجاز وتجهيز مؤسسة الوقاية 300 فرد بورقلة - حصة: إنجاز ملعب رياضي + تكسية ملعبين رياضي","شركة جي زاد توب سرقين",""],["","الصفقة رقم: 177/2017 المؤرخة في 17/09/2017","NF 5.561.5.262.130.12.01","متابعة وإنجاز 1500 سرير للإيواء (مشروع: إنجاز إقامة جامعية 1500/500 سرير للإيواء - حصة: الإيواء)","ETB KAIDI TOUFIK",""],["","صفقة رقم: 2014/269 (تأشيرة رقم: 2014/342 بتاريخ 17 أكتوبر 2014)","ND5.622.8.262.130.04.01","إنجاز قاعة للرياضة بثانوية محمد العيد آل خليفة بورقلة","EURL ROUF SAR \"مخرمش محمد عبد السلام\"",""],["","دفتر الشروط رقم: 40/م ت ع/2020","غير مذكور","إنجاز ثانوية 600/200 وجبة ببلدة اعمر (القوق) - حصة 01: جناح بيداغوجي / حصة 02: سكنات وظيفية / حصة 03: قاعة للرياضة","مقاولة حمو عوادي لأشغال البناء",""],["","رقم التأشيرة لدفتر الشروط: 2017/29 بتاريخ 2017/02/08","NFK5.622.1.262.130.11.04","متابعة وإنجاز ثانوية 1000/300 وجبة بورقلة (مشروع إنجاز قاعة للرياضة ثانوية 1000/300 وجبة بورقلة)","مقاولة: شعيب محمد لحسن",""],["","دفتر الشروط رقم: 2019/68 (تأشيرة رقم: 2019/83","غير مذكور","إنجاز مدرسة ابتدائية صنف \"د\" بتماسين","سارل ساوث ستار للبناء",""],["","صفقة رقم: 2022/19 ","NE5.831.4.262.130.21.01","إعادة التأهيل وإعادة التهيئة للمباني التي تؤوي مقرات المصالح غير الممركزة للدولة على مستوى ولاية تقرت (حصة 02: تهيئة وترميم مرفق إداري لفائدة الولاية)","مؤسسة أشغال البناء في مختلف مراحله \"بن الحبيب ح...\"",""],["","صفقة رقم: 2018/140 (تأشيرة رقم: 2018/184 بتاريخ 24 جوان 2018)","NK5.834.2.262.130.11.03","متابعة إنجاز وتجهيز مقر الرقابة المالية مع مسكن وظيفي بورقلة (حصة 03: الأشغال الثانوية)","مؤسسة أشغال البناء والكهرباء والري - بوزيان ناجي",""],["","صفقة رقم: .../2021","NE5.832.4.262.130.21.01","إعادة التأهيل وإعادة التهيئة للمباني التي تؤوي مقرات المصالح غير الممركزة للدولة على مستوى ولاية تقرت (حصة 21: التهيئة الخارجية للمصالح الإدارية بمقر ولاية تقرت)","مؤسسة حدرب أحمد لأشغال البناء",""],["","صفقة رقم: ... / بتاريخ: ... (رقم الصفحة الظاهر: 35)","غير مذكور","دراسة، متابعة وإنجاز (01) عيادة متعددة الخدمات بموقع 1600 سكن عمومي إيجاري بحي النصر، بلدية ورقلة","SARL KAID DES TRAVAUX PUBLICS ET BATIMENT",""],["","صفقة رقم: 2022/28 (تأشيرة رقم: 2022/44 بتاريخ 21 مارس 2022)","NK5.731.1.262.130.13.02","متابعة إنجاز مستشفى 60 سريراً بالمقارين","Bureau d'Études d'Architecture Boulkhessaim AbdElghani",""],["","صفقة رقم: 2019/80 (تأشيرة رقم: 2019/99 بتاريخ 14 أفريل 2019)","غير مذكور (الوثيقة مطابقة للمصدر 94)","دراسة، متابعة وإنجاز (01) عيادة متعددة الخدمات بموقع 1600 سكن عمومي إيجاري بحي النصر، بلدية ورقلة","SARL KAID DES TRAVAUX PUBLICS ET BATIMENT",""],["","صفقة رقم: .../2019 / بتاريخ: ...","NE5.732.1.262.130.18.01","دراسة، متابعة، إنجاز وتجهيز مركز استشفائي جامعي 400 سرير بورقلة (دراسة جيوتقنية لأرضية المشروع)","Laboratoire des Travaux Publics du SUD (LTPS) - OUARGLA",""],["","ملف رقم: 01/2019 بتاريخ 28.02.2019 (العميل: DEP/ OUARGLA)","غير مذكور","دراسة جيوتقنية للمركز الاستشفائي الجامعي (C.H.U) 500 سرير بورقلة","EPE Laboratoire des Travaux Publics du Sud (LTPS) - SPA",""],["","صفقة رقم: .../2020 (مصدر التمويل: الصندوق الخاص بتنمية مناطق الجنوب)","SF 5.853.3.262.130.07.01","إنجاز وتجهيز مؤسسة الوقاية لـ 300 سجين بتقرت (إنجاز محطة الضخ مع قنواتها لمؤسسة عقابية 300 سجين بتقرت)","SARL AFRO TP",""],["","صفقة رقم: .../2020","NF5.852.9.262.130.06.03","دراسة وإنجاز مقر الفرقة الجهوية للبحث ومكافحة الهجرة غير شرعية مع اقتناء مولد كهربائي (حصة: التهيئة الخارجية للواجهة الرئيسية للمقر + تزويد بالمولد الكهربائي + ملعب ماتيكو)","مؤسسة أشغال الكهرباء والبناء في مختلف مراحله \"بوزيان محمد نصر الدين\"",""],["","صفقة رقم: .../2020 (تأشيرة رقم: 2020/85","NK5.852.5.262.130.14.01","إنجاز فرقة متنقلة للشرطة القضائية (BMPJ) بحاسي مسعود (المدينة الجديدة - حصة: المطعم)","مؤسسة أشغال البناء والأشغال العمومية والكهرباء والري \"بوعزة قدور\"",""],["","صفقة رقم: .../2020 (تأشيرة رقم: 2020/229 ","SF 5.853.3.262.130.06.01","إنجاز وتجهيز المؤسسة الوقاية لـ 300 فرد بورقلة (إنجاز محطة الضخ مع قنواتها لمؤسسة عقابية 300 فرد حاسي بن عبد الله بورقلة)","م.ذ.ش.و.ذ.م.م HAMMADI PREST",""],["","غير مذكور (البرنامج: التقاطعي العادي P.S.D)","ND.5.621.5.262.130.04.01","دراسة وإنجاز قدرات إيواء جديدة بـ 1000 سرير بورقلة (حصة (6): جناح الإيواء - ي -)","شركة جيريك للبناء SO.TEL.CO",""],["","غير مذكور (البرنامج: التقاطعي العادي P.S.D)","ND.5.621.5.262.130.04.01","دراسة وإنجاز قدرات إيواء جديدة بـ 1000 سرير بورقلة (حصة (9): جناح المطبخ والإطعام + النادي)","فاكد محمد",""],["","ملحق رقم 01 للصفقة رقم 2012/43 بتاريخ 2012/02/16","NK.5.622.1.262.130.11.01","عنوان العملية: متابعة، إنجاز وتجهيز ثانوية 200/800 وجبة ببلدة عمر\nالمشروع / موضوع العملية: إنجاز ثانوية 200/800 ببلدة عمر\nالحصة / الجزء: حصة 02: الأقسام، المخابر، المطعم والخدمات","مؤسسة أشغال البناء بليلة زكية",""],["","صفقة رقم 2014/36","Nk.5.622.1.262.130.11.01","عنوان العملية: متابعة وإنجاز وتجهيز ثانوية صنف 200/800 وجبة ببلدة اعمر\nالمشروع / موضوع العملية: إنجاز ثانوية 200/800 ببلدة اعمر\nالحصة / الجزء: حصة رقم 05: الكهرباء","مؤسسة أشغال البناء والكهرباء بن شاعة محمد",""],["","ملحق رقم 04 للصفقة رقم 2014/181","NK.5.622.1.262.130.13.01","عنوان العملية: إنجاز وتجهيز ثانوية صنف R 200/800 بانقوسة\nالمشروع / موضوع العملية: إنجاز ثانوية صنف R 200/800 بانقوسة\nالحصة / الجزء: الحصة 01: الجناح البيداغوجي","مقاولة أشغال البناء شعيب إبراهيم",""],["","صفقة رقم 2014/181 (Marché N° 181/2014)","NK 5.622.1.262.130.13.01","عنوان العملية: إنجاز وتجهيز ثانوية صنف 800/200 R بأنقوسة (Réalisation et équipement d'un lycée type 800/200 R à N'GOUSSA)\nالمشروع / موضوع العملية: إنجاز ثانوية صنف 800/200 R بأنقوسة\nالحصة / الجزء: الحصة رقم 01: الجناح البيداغوجي (Lot N°01: BLOC PEDAGOGIE)","ENTREPRISE DES TRAVAUX DE CONSTRUCTION CHAIB BRAHIM",""],["","ملحق تصحيحي لملحق ضبط الكميات النهائية للصفقة رقم 2020/146 بتاريخ 2020/10/18","NE5.622.1.262.130.20.01","عنوان العملية: إنجاز وتجهيز ثانوية 200/800 وجبة بعين البيضاء وسط\nالمشروع / موضوع العملية: إنجاز ثانوية 200/800 وجبة بعين البيضاء وسط\nالحصة / الجزء: الحصة رقم 03: قاعة الرياضة","مؤسسة قواميد للخدمات - قواميد يوسف",""],["","صفقة رقم 2021/219","NE 5.623.4.262.027.426","عنوان العملية: دراسة، متابعة وإنجاز مدرسة ابتدائية نوع (د) على مستوى 2000 مسكن القطب الجديد عين البيضاء، ولاية ورقلة\nالمشروع / موضوع العملية: إنجاز مدرسة ابتدائية نوع (د) على مستوى 2000 مسكن القطب الجديد عين البيضاء\nالحصة / الجزء: الجزء الثابت (الجناح البيداغوجي والإدارة...) + الاشتراطي 01 (المطعم) + الاشتراطي 02 (السكنات)","مؤسسة أشغال البناء خمقاني ميلود",""],["","صفقة رقم 2020/........","— (غير مملوء)","عنوان العملية: إنجاز وتجهيز إكمالية قاعدة 200/7 وجبة بحي النصر ورقلة\nالمشروع / موضوع العملية: إنجاز إكمالية قاعدة 200/7 وجبة بحي النصر ورقلة\nالحصة / الجزء: حصة رقم 03: المطعم","م.ش.و.ذ.م.م EURL DESERTECH",""],["","صفقة (بدون رقم ظاهر)","NE5.623.2.262.027.191","عنوان العملية: دراسة، متابعة وإنجاز متوسطة نوع ق6 على مستوى 2000 مسكن القطب الجديد عين البيضاء، ولاية ورقلة\nالمشروع / موضوع العملية: إنجاز متوسطة نوع ق6 على مستوى 2000 مسكن القطب الجديد عين البيضاء، ولاية ورقلة\nالحصة / الجزء: حصة 02: السكنات الوظيفية","مؤسسة أشغال البناء في مختلف مراحله \"العياط رضا\"",""],["","مقرر رقم 028/2017 بتاريخ 06 جوان 2017 (مقرر تمويل DP N° 421/MF/DGT بتاريخ 25/09/2012)","2.62.4. FSDRS .421. 2012","عنوان العملية: إنجاز وتجهيز 02 مجمعات مدرسية صنف C1 بحاسي مسعود\nالمشروع / موضوع العملية: (نفس عنوان العملية)","",""],["","صفقة رقم ......../2019 (MARCHE N° ...../2019)","— (غير مملوء)","عنوان العملية: دراسة ومتابعة لإنجاز ثانوية صنف 800/200 R بعين البيضاء (Étude et suivi pour réalisation Lycée type 800/200 R à ain beida)\nالمشروع / موضوع العملية: دراسة تكييف ومتابعة لإنجاز ثانوية صنف 800/200 R بعين البيضاء","SOCIETE D'ETUDES D'ARCHITECTURE MODERNE (S.E.A.M) DEBBAR Slimane & OULMI Abdelhamid",""],["","صفقة رقم 2013/220","CF 5.622.8.262.130.07.03","عنوان العملية: دراسة إنجاز 10 قاعات للرياضة لفائدة 10 مؤسسات دراسية: بن ناصر، عين البيضاء، مقارين، انقوسة، تماسين، حاسي مسعود...\nالمشروع / موضوع العملية: إنجاز قاعة للرياضة بثانوية سليماني محمد بحاسي مسعود","مؤسسة أشغال البناء زعطوط عبد الباقي",""],["","صفقة رقم 2020/148 (مطبوع 2020/........)","1995/FSDRS . 199/2019","عنوان العملية: دراسة، متابعة، إنجاز وتجهيز إكمالية صنف قاعدة 200/7 وجبة بورقلة وسط\nالمشروع / موضوع العملية: إنجاز إكمالية قاعدة 200/7 وجبة بورقلة وسط\nالحصة / الجزء: حصة 02: السكنات الوظيفية","مؤسسة أشغال البناء في مختلف مراحله \"قد ميلود\"",""],["","صفقة (بدون رقم ظاهر)","Nk5.622.1.262.130.11.03","عنوان العملية: متابعة إنجاز وتجهيز ثانوية صنف 200/800 وجبة بالدليليعي\nالمشروع / موضوع العملية: إنجاز ثانوية 200/800 بالدليليعي بالطيبات\nالحصة / الجزء: حصة رقم 05: التهيئة الخارجية + السور","مؤسسة حمادي للخدمات والأشغال",""],["","صفقة رقم 2021/48 (مطبوع 2020/........)","NE.5.623.2.262.027.96","عنوان العملية: دراسة وإنجاز (01) نوع \"ق6\" بموقع 1100 مسكن بيع بالإيجار بورقلة بلدية ورقلة\nالمشروع / موضوع العملية: إنجاز (01) نوع «ق6» بموقع 1100 مسكن بيع بالإيجار بورقلة بلدية ورقلة\nالحصة / الجزء: حصة رقم 01: إنجاز الجناح البيداغوجي + الكهرباء + التهيئة الخارجية","مؤسسة أشغال البناء والنظافة العمومية *حود ميسة عيسى*",""],["","صفقة (بدون رقم ظاهر)","04 NF5.622.1.262.130.06","عنوان العملية: إنجاز ثانوية 200/800 وجبة مع مرافق رياضية ببن ناصر\nالمشروع / موضوع العملية: إنجاز قاعة للرياضة بثانوية 200/800 وجبة ببن ناصر","مؤسسة أشغال البناء - بن دومة رشيد",""],["","صفقة رقم 2020/36","1993/FSDRS.199/2019","عنوان العملية: دراسة، متابعة، إنجاز وتجهيز 20 قاعة أقسام في طور التعليم الثانوي عبر جميع أنحاء الولاية\nالمشروع / موضوع العملية: إنجاز 20 قاعة أقسام توسيع في طور التعليم الثانوي عبر جميع أنحاء الولاية\nالحصة / الجزء: الحصة رقم 04: 04 أقسام بثانوية بن الشحم الزياينة (أرضي + 1) بالرويسات","مؤسسة أشغال البناء \"شعيب رشيد\"",""],["","صفقة رقم 2016/........","NF5.622.1.262.130.08.01","عنوان العملية: دراسة إنجاز ثانوية 1000 مقعد بورقلة\nالمشروع / موضوع العملية: إنجاز ثانوية 1000 مقعد بورقلة\nالحصة / الجزء: حصة: إنجاز سكنات وظيفية","مؤسسة أشغال البناء \"هتهات عبد الحميد\"",""],["","صفقة (بدون رقم ظاهر)","NK5.622.1.262.130.12.01","عنوان العملية: إنجاز ثانوية صنف 200/600 وجبة بالمقارين\nالمشروع / موضوع العملية: إنجاز قاعة للرياضة بثانوية 200/600 بالمقارين","ش.ذ.م.م. بدوي مواد البناء بي أم سي",""],["","صفقة رقم 2017/05 (مطبوع 2017/............)","CF 5.622.8.262.130.07.03","عنوان العملية: دراسة وإنجاز 10 قاعات للرياضة بـ 10 مؤسسات دراسية: بن ناصر، عين البيضاء، مقارين، انقوسة، تماسين، حاسي مسعود، الحجيرة، تبسبست، ورقلة والطيبات\nالمشروع / موضوع العملية: إنجاز قاعة للرياضة بثانوية قاسم نايت بلقاسم بورقلة","مقاولة أشغال البناء - خويلدات بلخير -",""],["","صفقة رقم 2018/..........","NK5.623.5.262.130.12.02","عنوان العملية: إنجاز وتجهيز إكمالية قاعدة 05 بورقلة (حي القارة بني ثور)\nالمشروع / موضوع العملية: إنجاز إكمالية قاعدة 05 بورقلة (حي بني ثور)\nالحصة / الجزء: الحصة 02: الكهرباء","مؤسسة أشغال البناء والأشغال الحضرية * لهراوة الشيخ *",""],["","صفقة رقم 2020/144 (مطبوع 2020/........)","1995/FSDRS 199/2019","عنوان العملية: دراسة، متابعة، إنجاز وتجهيز إكمالية صنف قاعدة 200/7 وجبة بورقلة وسط\nالمشروع / موضوع العملية: إنجاز إكمالية قاعدة 200/7 وجبة بورقلة وسط\nالحصة / الجزء: حصة 01: الجناح البيداغوجي + الكهرباء + التهيئة الخارجية","مؤسسة EURL TRAVAUX KHALED \"صديقي خالد\"",""],["","صفقة رقم 2014/181 بتاريخ 2014/08/27","NK5-622-1-262-130-13-01","عنوان العملية: إنجاز وتجهيز ثانوية صنف 800/200 وجبة بأنقوسة\nالمشروع / موضوع العملية: (نفس عنوان العملية)\nالحصة / الجزء: الحصة 01: الجناح البيداغوجي","مؤسسة أشغال البناء * شعيب إبراهيم *",""],["","اتفاقية رقم 188/2013 بتاريخ 2014/03/23","NK 5 622 8 262 130 11 04","عنوان العملية: دراسة تكييف من أجل إنجاز ثانوية صنف 300/1000 وجبة بتقرت\nالمشروع / موضوع العملية: دراسة تكييف ثانوية 300/1000 وجبة تقرت","مكتب الدراسات الهندسية المعمارية والتعمير BEAU كريمة أحمد جزائري",""],["","اتفاقية رقم 87 بتاريخ 2014/06/30","NK.5.623.8.262.130.13.03","عنوان العملية: دراسة تكييف من أجل إنجاز وحدتين للكشف والمتابعة لمؤسسات التعليم الثانوي\nالمشروع / موضوع العملية: دراسة ومتابعة من أجل إنجاز وحدة للكشف والمتابعة بثانوية المصالحة بورقلة","مكتب الدراسات المعمارية والعمرانية * موسي حسين *",""],["","اتفاقية رقم 2013/108 بتاريخ 2013/09/23","NK5.622.8.262.130.11.08","عنوان العملية: دراسة تكييف من أجل إنجاز نصف داخلي صنف 200 وجبة بثانوية مفدي زكريا بتماسين للتعليم الثانوي\nالمشروع / موضوع العملية: دراسة تكييف لمشروع إنجاز نصف داخلية 300 وجبة بثانوية مفدي زكريا بتماسين","مكتب الدراسات الأصيل للهندسة المعمارية والمراقبة التقنية يحري نجـ...",""],["","اتفاقية رقم 104 بتاريخ 2014/07/14","NK.5.622.8.262.130.13.05","عنوان العملية: دراسة ومتابعة من أجل إنجاز 10 قاعات دراسية للطور الثانوي\nالمشروع / موضوع العملية: دراسة تكييف ومتابعة مشروع إنجاز 02 أقسام توسيع بثانوية مبارك الميلي بورقلة","مكتب الدراسات المعمارية والعمرانية موسي حسين",""],["","اتفاقية رقم 2013/137 بتاريخ 2013/05/27","NK5.622.8.262.130.12.01","عنوان العملية: دراسة إنجاز ثانوية 200/600 بحاسي بن عبد الله\nالمشروع / موضوع العملية: دراسة تكييف ومتابعة ثانوية 200/600 بحاسي بن عبد الله","شركة الهندسة المعمارية والدراسات التقنية EURL AKRA SUD",""],["","دفتر الشروط رقم 89/2019 (مطبوع 2019/............)","— (غير مملوء)","عنوان العملية: دراسة، متابعة وإنجاز وتجهيز (01) مدرسة ابتدائية صنف د مع سكن وظيفي + مطعم مدرسي 200 وجبة بحي النصر\nالمشروع / موضوع العملية: طلب عروض وطني مفتوح مع اشتراط قدرات دنيا من أجل إنجاز مدرسة ابتدائية صنف \"د\" بحي النصر","مقاول ساوشي سماعيل للبناء (مكتوب بخط اليد)",""],["","صفقة رقم 2016/........","CF 5.622.8.262.130.07.03","عنوان العملية: دراسة وإنجاز 10 قاعات للرياضة بـ 10 مؤسسات دراسية: بن ناصر، عين البيضاء، مقارين، انقوسة، تماسين، حاسي مسعود، الحجيرة، تبسبست، ورقلة والطيبات\nالمشروع / موضوع العملية: إنجاز قاعة للرياضة بثانوية قاسم نايت بلقاسم بورقلة","مقاولة أشغال البناء - خويلدات بلخير -",""],["","صفقة رقم 2021/37 (مطبوع 2021/............)","2020/106","عنوان العملية: تكملة إنجاز المجمع المدرسي صنف \"ج\" بحي الزياينة\nالمشروع / موضوع العملية: (نفس عنوان العملية)","شركة التجارة العامة فردية محسن",""],["","دفتر الشروط رقم 76/2020 (مطبوع 2020/............)","— (غير مملوء)","عنوان العملية: إنجاز وتجهيز إكمالية قاعدة 200/7 وجبة - لتعويض إكمالية فوق - بلدة اعمر\nالمشروع / موضوع العملية: إنجاز إكمالية قاعدة 200/7 وجبة لتعويض إكمالية فوق - بلدة اعمر\nالحصة / الجزء: حصة 01: الجناح البيداغوجي + الكهرباء + التهيئة الخارجية | حصة 02: السكنات الوظيفية | حصة 03: المطعم","— (نموذج غير مملوء)",""],["","صفقة (بدون رقم ظاهر)","ND5-622-8-262-130-04-01","عنوان العملية: دراسة وإنجاز وتجهيز قاعتين للرياضة بمؤسسات التعليم الثانوي\nالمشروع / موضوع العملية: مشروع إنجاز قاعتين للرياضة بمؤسسات التعليم الثانوي\nالحصة / الجزء: الحصة 1: ثانوية محمد العيد آل خليفة بلدية ورقلة، دائرة ورقلة","مؤسسة أشغال البناء بوقفة حسين",""],["","صفقة رقم 2023/.....","NE5.6221.262.027.91","عنوان العملية: دراسة، متابعة وإنجاز ثانوية نوع 1000 على مستوى موقع 2000 مسكن عمومي إيجاري بالقطب الجديد بعين البيضاء بلدية عين البيضاء ولاية ورقلة\nالمشروع / موضوع العملية: إنجاز ثانوية نوع 1000 على مستوى موقع 2000 مسكن عمومي إيجاري بالقطب الجديد عين البيضاء بلدية عين البيضاء ولاية ورقلة\nالحصة / الجزء: حصة 01: الجزء الثابت (الجناح البيداغوجي والإداري + التهيئة الخارجية + أشغال المياه + الإنارة والكهرباء + المحول + السور) | حصة 02: الاشتراطي 01 (السكنات الوظيفية) | حصة 03: الاشتراطي 02 (قاعة الرياضة)","مؤسسة أشغال البناء، الري والكهرباء خمقاني السعيد",""],["","دفتر الشروط رقم 230/2013","NK5.622.1.262.130.12.01","عنوان العملية: إنجاز وتجهيز ثانوية صنف 200/600 وجبة بالمقارين - ورقلة\nالمشروع / موضوع العملية: إنجاز ثانوية صنف 200/600 وجبة بالمقارين\nالحصة / الجزء: حصة رقم 01: الجناح البيداغوجي","شركة بليلة الجنوب (مكتوب بخط اليد)",""],["","دفتر الشروط رقم 42/2020","— (غير مملوء)","عنوان العملية: دراسة، متابعة، إنجاز وتجهيز 14 قاعة أقسام توسيع في طور التعليم المتوسط عبر جميع أنحاء الولاية\nالمشروع / موضوع العملية: إنجاز 14 قاعة أقسام توسيع في طور التعليم المتوسط عبر جميع أنحاء الولاية\nالحصة / الجزء: حصة 01: 02 أقسام بمتوسطة الشهيد بلعباس محمد بالرويسات | حصة 02: 02 أقسام بمتوسطة عبد الحفيظ سنحضري بسيدي خويلد | حصة 03: 06 أقسام بمتوسطة رحماني محمد بانقوسة | حصة 04: 04 أقسام بمتوسطة معمري ببن ناصر","مؤسسة أشغال البناء في مختلف مراحله شعيب ر... (مكتوب بخط اليد)",""],["","12 / م س ت ع / 2007","ND.5.651.8.262.130.05.01","عنوان العملية: تحويل مؤسستين للتعليم المختص إلى مدرسة للجمارك بورقلة - جناح - ج - : 6 مساكن\nالمشروع / موضوع العملية: (نفس عنوان العملية)","مؤسسة الأشغال العامة للبناء زواويد بوجعمة",""],["","106 / م س ع / 2009","NF 5.834.2.262.130.06.06","عنوان العملية: دراسة وإنجاز مقر خزينة ولاية ورقلة - الحصة 01: الأشغال الكبرى والكتامة\nالمشروع / موضوع العملية: (نفس عنوان العملية)","مؤسسة أشغال البناء زواويد الشيخ",""],["","0417/2004/20 (ترقيم 779)","غير مدون على المذكرة","عنوان العملية: دراسة أرضية قاعة الجمباز بالإقامة الجامعية 500 سرير (الشطر الثاني) ورقلة\nالمشروع / موضوع العملية: (نفس عنوان العملية)","مخبر الأشغال العمومية في جنوب البلاد (LCTP Sud)",""],["","تأشيرة 2011 / 367","NF 5.834.2.262.130.07.02","عنوان العملية: دراسة، إنجاز وتجهيز مقر الغرفة الإقليمية (مجلس المحاسبة) - حصة الجناح الإداري + 02 سكنات وظيفية بورقلة\nالمشروع / موضوع العملية: (نفس عنوان العملية)","مقاولة الأشغال العمومية للبناء، الكهرباء والغاز معلوط مصطفى",""],["","اتفاقية رقم 01/372","ND-5-621-3-262-130-03","عنوان العملية: إنجاز 1000 مقعد بيداغوجي بالمركز الجامعي بورقلة - مهمة متابعة الإنجاز\nالمشروع / موضوع العملية: (نفس عنوان العملية)","شركة الدراسات التقنية (SETO)",""],["","04 / م س ت ع / 2007","ND 5.621.5.262.130.03.01","عنوان العملية: دراسة وإنجاز قدرات إيواء جديدة 500 سرير بورقلة - إنجاز مسكن واحد وظيفي بحي قدرات الإيواء الجديدة 500 سرير ورقلة\nالمشروع / موضوع العملية: (نفس عنوان العملية)","مقاولة أشغال البناء العامة ETBH سليماني جمال",""],["","اتفاقية رقم 39","غير مدون على الغلاف","عنوان العملية: دراسة إنجاز مقر المفتشية الولائية للعمل لولاية ورقلة مع سكن وظيفي\nالمشروع / موضوع العملية: (نفس عنوان العملية)","مكتب الدراسات للهندسة والتعمير - أفكار وتصاميم - ثابتية مراد",""],["","73 / 2007","NF 5.834.2.262.130.06.01","عنوان العملية: دراسة وإنجاز وتجهيز مقر المديرية الجهوية للتجارة مع سكن وظيفي بورقلة (دراسة ومتابعة إنجاز)\nالمشروع / موضوع العملية: (نفس عنوان العملية)","شركة الجنوب للهندسة",""],["","صفقة 01 / م ص ع / 2002","ND 5 621 5 262 130 01 01","عنوان العملية: دراسة وإنجاز الشطر الأول لإقامة جامعية 500 سرير ورقلة - الحصة رقم (01) جناح الإيواء (أ)\nالمشروع / موضوع العملية: (نفس عنوان العملية)","مقاولة أشغال البناء - خمقاني عبد القادر",""],["","صفقة رقم 32 / م ص ع / 2001","N.D 5.621.3.262.130.00.03","عنوان العملية: إنجاز 1000 مقعد بيداغوجي بالمركز الجامعي بورقلة - إنجاز جناح المدرج (ب) 1000 مقعد بيداغوجي\nالمشروع / موضوع العملية: (نفس عنوان العملية)","شركة بناء الجنوب والجنوب الكبير",""],["","279 / 2013 (مرجع 12.30.02 / 041)","NK5.621.3.262.130.12.01","عنوان العملية: متابعة وإنجاز 3000 مقعد بيداغوجي (قطاع التعليم العالي)\nالمشروع / موضوع العملية: (نفس عنوان العملية)","",""],["","139 / 2015 (مرجع 12.30.02 / 040)","NK5.621.5.262.130.12.01","عنوان العملية: متابعة وإنجاز 1500 سرير للإيواء (خدمات جامعية ودرسها)\nالمشروع / موضوع العملية: (نفس عنوان العملية)","",""],["","281 / 2013 (مرجع 11.30.02 / 077)","NK5.621.3.262.130.11.01","عنوان العملية: متابعة وإنجاز 6000 مقعد بيداغوجي (التعليم العالي)\nالمشروع / موضوع العملية: (نفس عنوان العملية)","",""],["","تأشيرة 2014 / 63 (وختم 2014/68)","NK5.8532.262.130.12.01","عنوان العملية: إنجاز وتجهيز محكمة إدارية ورقلة - حصة 02: التهيئة الخارجية (إشارة لحصة 01 الإدارة وحصة 03 الكهرباء)\nالمشروع / موضوع العملية: (نفس عنوان العملية)","مقاولة قايد توفيق...",""],["","227 / 2014 (مرجع 14.30.02 / 020)","NK5.834.2.262.130.14.02","عنوان العملية: متابعة إنجاز وتجهيز المديرية الجهوية لمسح الأراضي بورقلة مع مسكن وظيفي\nالمشروع / موضوع العملية: (نفس عنوان العملية)","",""],[""," صفقة 11 / م ص ع / 2014","NF5.855.8.262.130.08.01","عنوان العملية: دراسة وإنجاز وتجهيز مقر المفتشية الفرعية للجمارك بورقلة - حصة 01: الإدارة\nالمشروع / موضوع العملية: (نفس عنوان العملية)","مقاولة قايد توفيق لأشغال البناء",""],["","صفقة 11 / م ص ع / 2014","NF5.855.8.262.130.08.01","عنوان العملية: إنجاز مقر المفتشية الفرعية للجمارك بورقلة - حصة 01: الإدارة (لقطة مكررة لـ IMG_20261129_095548.jpg)\nالمشروع / موضوع العملية: (نفس عنوان العملية)","مقاولة قايد توفيق لأشغال البناء",""],["","تأشيرة 2013 / 68 (وختم 2013/48)","NK5.834.2.262.130.11.03","عنوان العملية: إنجاز وتجهيز مقر المراقبة المالية لولاية ورقلة مع مسكن وظيفي (حصص 01 و02 و03)\nالمشروع / موضوع العملية: (نفس عنوان العملية)","شركة البناء الحضري والصناعي... BATISUD",""],["","273 / 2014 (مرجع 11.30.12 / 001)","NK5.834.2.262.130.11.03","عنوان العملية: إنجاز وتجهيز مقر الرقابة المالية مع مسكن وظيفي بورقلة\nالمشروع / موضوع العملية: (نفس عنوان العملية)","",""],["","غير مدون على الغلاف","غير مدون على الغلاف","عنوان العملية: أشغال الحواجز/التجهيز بمقر الخزينة (REALISATION Travaux de Barraudage au siège du Trésor)\nالمشروع / موضوع العملية: (نفس عنوان العملية)","بشارف عبد الله (مؤسسة أشغال البناء وكل هياكل الدولة)",""],["","تأشيرة 2014 / 01 (وختم 2014/01)","NK5.834.1.262.130.10.06","عنوان العملية: دراسة من أجل إنجاز مقر مديرية السكن والتجهيزات العمومية بورقلة مع مسكن وظيفي - إنجاز مقر مديرية التجهيزات مع مسكن وظيفي\nالمشروع / موضوع العملية: (نفس عنوان العملية)","... وليكم إدارية... (مكتوب بخط اليد)",""],["","تأشيرة 2015 / 24 (ختم 2015/24)","غير مدون على الغلاف","عنوان العملية: إنجاز مقري السكن (SLEP) مع سكن وظيفي - إنجاز مقر السكن (SLEP) مع سكن وظيفي بتماسين (حصة 01 + حصة 02)\nالمشروع / موضوع العملية: (نفس عنوان العملية)","SARL CADITECH",""],["","139 / 2015 (مرجع 12.30.02 / 040)","NK5.621.5.262.130.12.01","عنوان العملية: متابعة وإنجاز 1500 سرير للإيواء (لقطة مكررة لـ IMG_20261129_095119.jpg)\nالمشروع / موضوع العملية: (نفس عنوان العملية)","غير محدد في مقرر إعادة التقييم",""],["","غير مذكور (-)","غير مذكور (-)","04 قاعات إعلام آلي للثانوي + 04 قاعات إعلام آلي للمتوسط (حصة 1/)","",""],["","(2009 (السنة))","NF5.623.6.262.130.09.01","إعادة الاعتبار لمتوسطة التعليم المتوسط","",""],["","غير مذكور (-)","NF5.623.5.262.130.08.03","دراسة وإنجاز مدرسة أساسية قاعدة 05 بالرويسات / إنجاز مدرسة أساسية قاعدة 05 بالرويسات (حصة 01: الجناح البيداغوجي (أ) + الإدارة)","مؤسسة أشغال البناء والأشغال العمومية والري بن عامر جلول | المستشار الفني: مكتب الدراسات المعمارية بولخصايم عبد الغني",""],["","دفتر شروط رقم 29/ص.ع/2017 (تأشيرة 29/2017 بتاريخ 08/02/2017)","NK5.622.1.262.130.11.04","متابعة وإنجاز ثانوية 300/1000 وجبة بورقلة / إنجاز قاعة للرياضة بثانوية 300/1000 وجبة بورقلة","",""],["","ملحق 01 للعقد 2017/15 بتاريخ 09/05/2017","NK5.622.1.262.130.11.04","متابعة إنجاز وتجهيز ثانوية 300/1000 وجبة بتقرت / إنجاز وتجهيز ثانوية 300/1000 وجبة بتقرت (حصة: إنجاز غرفة التبريد)","ش.ذ.م.م الصفاء والأمان (صديقي عادل)",""],["","صفقة رقم 2013/43 (تأشيرة 264/2013 بتاريخ 16/07/2013)","NK.5.622.1.262.130.11.05","متابعة بناء وتجهيز ثانوية 300/1000 بتقرت / إنجاز ثانوية 300/1000 بتقرت (حصة 03: إنجاز 06 سكنات وظيفية صنف ف5×1، ف4×4، ف1×1)","مؤسسة متعددة الخدمات محمدي أحمد بن عبد القادر | المستشار الفني: مكتب الدراسات التقنية كريمة أحمد",""],["","صفقة رقم 2012/43 (تأشيرة 52/2012 بتاريخ 18/03/2012)","NK5.622.1.262.130.11.01","متابعة إنجاز وتجهيز ثانوية 200/800 وجبة ببلدة اعمر / إنجاز ثانوية 200/800 ببلدة اعمر (الحصة 02: الأقسام، المخابر، المطعم والخدمات)","مؤسسة أشغال البناء بليلة زكية | المستشار الفني: مكتب الدراسات خنفر بن سالم",""],["","صفقة رقم 2019/25 (تأشيرة 96/2019 بتاريخ 14/04/2019)","غير مذكور (-)","دراسة ومتابعة وإنجاز مدرسة ابتدائية رقم 01 نمط D بموقع 1600 مسكن LPL بالنصر - ورقلة / دراسة التكييف وإنجاز مدرسة ابتدائية رقم 01 نمط D بموقع 1600 مسكن LPL بالنصر - ورقلة","مؤسسة غرايسة لخضر (GHERAISSA LAKHDAR)",""],["","صفقة رقم ....../2018 (2018)","2.73.FSDRS.421.2012","دراسة التكييف وتجهيز مستشفى أمومة حضري بحاسي مسعود / دراسة التكييف ومتابعة إنجاز مستشفى أمومة حضري بحاسي مسعود","| المستشار الفني: مكتب الدراسات ATEC BRAHMI TOUFIK",""],["","ملحق 01 للصفقة 2017/58 بتاريخ 16/04/2017","SF5.621.8.262.130.06.01","إنجاز وتجهيز مركز للترفيه العلمي / تكملة إنجاز مركز للترفيه العلمي","ش.ذ.م.م نبراس للاستثمار والعمران | المستشار الفني: ورشة الدراسات التقنية عزي محمد الأمين",""],["","الصفقة رقم 2018/07 بتاريخ 28/01/2018","2/57/6/FSDRS/421/2012","دراسة وإنجاز وتجهيز عيادة متعددة الخدمات مع أربعة سكنات وظيفية بحاسي مسعود / إنجاز عيادة متعددة الخدمات مع أربعة سكنات وظيفية بحاسي مسعود","شركة سعدودي للبناء",""],["","صفقة رقم ......... بتاريخ .........","NE5.623.5.262.130.20.02","دراسة، متابعة، إنجاز وتجهيز إكمالية قاعدة 200/7 وجبة بحي النصر ورقلة / إنجاز إكمالية قاعدة 200/7 وجبة بحي النصر ورقلة (حصة 01: الجناح البيداغوجي + الكهرباء + التهيئة الخارجية)","شركة بليلة الجنوب",""],["","(تأشيرة دفتر الشروط رقم 2016/74 بتاريخ 16/06/2016 (السنة: 2016))","NF5.622.1.262.130.08.01","دراسة إنجاز ثانوية 1000 مقعد بورقلة / مشروع إنجاز ثانوية 1000 مقعد بورقلة (حصة: إنجاز سكنات وظيفية)","المقاولة: هتهات عبد الحميد",""],["","عقد رقم 15 بتاريخ 07/04/2016","SF5.621.5.262.130.07.01","إنجاز وتجهيز 200 سرير للإيواء / دراسة تكييف ومتابعة مشروع ما تبقى من إنجاز إقامة جامعية 2000 سرير للإيواء","مكتب الدراسات التقنية بوهنيبة السبتي",""],["","صفقة رقم 2013/153 (تأشيرة اللجنة الولائية للصفقات 2013/211 بتاريخ جوان 2013)","NF5.853.3.262.130.06.01","إنجاز مؤسسة عقابية في الوسط المفتوح 200 مكان بورقلة / إنجاز مؤسسة عقابية في الوسط المفتوح 200 مكان بورقلة (حصة 09: الطرقات)","مؤسسة الأشغال العمومية وجميع هياكل الدولة بقاري للأشغال | المستشار الفني: شركة الجنوب للهندسة SSE",""],["","صفقة رقم 2022/147 (تأشيرة اللجنة الولائية للصفقات رقم 2022/213 بتاريخ 24 أكتوبر 2022)","NE5.623.5.262.130.22.02","إنجاز وتجهيز متوسطة نمط B5/200 R بعين البيضاء (حي مسروق الحاج) / متابعة إنجاز متوسطة نمط B5/200 R بعين البيضاء (حي مسروق الحاج)","مكتب الهندسة المعمارية الحديثة والتراث - سلامي سعاد (SELAMI SOUAD) | المستشار الفني: مكتب الهندسة المعمارية الحديثة والتراث - سلامي سعاد",""],["","(تأشيرة اللجنة الولائية للصفقات 2021/86 بتاريخ 26 جوان 2021 (+ ختم 2022/31))","غير مذكور (-)","دراسة ومتابعة لإنجاز متوسطة قاعدة 07/300 R بحي النصر بلدية ورقلة / الإشراف على المشروع (دراسة ومتابعة) لإنجاز متوسطة قاعدة 07/300 R بحي النصر بلدية ورقلة","تجمع بوطالبة لزهر (Groupement BOUTELBA LEZHAR) | المستشار الفني: تجمع بوطالبة لزهر",""],["","صفقة رقم 2013/290 (تأشيرة اللجنة الولائية للصفقات 2013/430 بتاريخ 04 ديسمبر 2013)","NK5.621.1.262.130.10.03","دراسة من أجل إنجاز إقامة جامعية بـ 2000 سرير / دراسة ومتابعة من أجل إنجاز إقامة جامعية بـ 2000 سرير","مكتب الدراسات للهندسة المعمارية والتعمير جلول يزيد",""],["","عقد رقم 2022/.........","NE5.623.6.262.32.21.02","دراسة ومتابعة وتهيئة المؤسسات التربوية للتعليم المتوسط / تموين ووضع محول كهربائي مسبق الصنع 400 kva بمتوسطة بن هجيرة أحمد بن ثور","SARL GK POWER",""],[""," للصفقة 156/2020 ","1999/FSDRS 199/2019","دراسة ومتابعة إنجاز ثانوية نمط 600/200 وجبة ببلدة عمر قوق / إنجاز ثانوية نمط 600/200 وجبة ببلدة عمر قوق (حصة 02: سكنات إلزامية)","مؤسسة الأشغال عرار الحاج (ETB TCE ARAR ELHADJ) | المستشار الفني: مكتب الدراسات SCPA / SAZA",""],["","صفقة رقم 2019/27 ","غير مذكور (-)","دراسة ومتابعة وإنجاز مدرسة ابتدائية رقم 02 نمط D بموقع 1600 مسكن LPL بالنصر - ورقلة / دراسة التكييف وإنجاز مدرسة ابتدائية رقم 02 نمط D بموقع 1600 مسكن LPL بالنصر - ورقلة","ش.ذ.م.م الإخوة قواميد لأشغال البناء والكهرباء والنقل (SARL FRERES GOUAMID)",""],["","(تأشيرة اللجنة القطاعية للصفقات (وزارة السكن) رقم 369/2019 بتاريخ 25/07/2019)","غير مذكور (-)","دراسة ومتابعة إنجاز مركز استشفائي جامعي 400 سرير بورقلة (CHU) / دراسة ومتابعة إنجاز مركز استشفائي جامعي 400 سرير بورقلة","",""],["","صفقة رقم 2020/140 (تأشيرة اللجنة الولائية للصفقات 2020/141 بتاريخ 13 أكتوبر 2020)","NE5.623.5.262.130.20.02","إنجاز وتجهيز إكمالية قاعدة 200/7 وجبة بحي النصر ورقلة / إنجاز إكمالية قاعدة 200/07 وجبة بحي النصر ورقلة (حصة 02: السكنات الوظيفية)","مؤسسة أشغال البناء \"صديقي ابراهيم\"",""],["","اتفاقية رقم 30 بتاريخ 18/05/2014","NK5.623.8.262.130.12.03","إنجاز وتجهيز 06 أقسام توسيع للتعليم الأساسي / إنجاز 06 أقسام توسيع للتعليم الأساسي (حصة 02: متوسطة العربي بن مهيدي ورقلة)","مؤسسة الأشغال العمومية والبناء في مختلف مراحله بوعكاز عبد الكريم | المستشار الفني: مكتب الدراسات بالخير عز العرب",""],["","اتفاقية رقم 114 بتاريخ 17/07/2014","NK5.623.8.262.130.09.02","دراسة إنجاز وتجهيز 40 قاعة للإعلام الآلي / إنجاز وتجهيز 40 قاعة للإعلام الآلي (حصة رقم 06: متوسطة خالد بن الوليد بالنقوسة + متوسطة صلاح الدين الأيوبي بالنقوسة)","مقاولة أشغال البناء عجائن بوبكر | المستشار الفني: مكتب الدراسات التقنية بوهنيبة السبتي",""],["","اتفاقية رقم 2014/135 بتاريخ 17/10/2014","NF5.623.8.262.130.09.02","دراسة بناء وتجهيز 40 قاعة للإعلام الآلي / تكييف ومتابعة 40 قاعة للإعلام الآلي (حصة رقم 03: إكماليات حاسي بن عبد الله، طالب عبد الرحمان، مالك بن نبي، خالد بن الوليد، صلاح الدين الأيوبي)","مكتب الدراسات التقنية بوهنيبة السبتي",""],["","اتفاقية رقم 117 بتاريخ 20/07/2014","NK5.623.8.262.130.09.02","دراسة إنجاز وتجهيز 40 قاعة للإعلام الآلي / إنجاز وتجهيز 40 قاعة للإعلام الآلي (حصة رقم 10: مؤسسات عبد المؤمن بن علي، تيجيني محمد عين الصحراء، عين الصحراء الجديدة)","ش.ذ.م.م بدوي مواد البناء سي.ام.سي | المستشار الفني: مكتب الدراسات التقنية بوهنيبة السبتي",""],["","للصفقة 2012/223 بتاريخ 29/10/2012","NF5.834.2.262.130.06.06","دراسة وإنجاز مقر خزينة ولاية ورقلة / إنجاز حصة الأشغال الثانوية","شركة الإخوة قواميد لأشغال البناء والكهرباء | المستشار الفني: مكتب الدراسات سليم ناصري",""],["","صفقة رقم 2013/153","NF5.853.3.262.130.06.01","إنجاز مؤسسة عقابية في الوسط المفتوح 200 مكان بورقلة / إنجاز مؤسسة عقابية في الوسط المفتوح 200 مكان بورقلة (حصة 09: الطرقات)","مؤسسة الأشغال العمومية وجميع هياكل الدولة بقاري للأشغال | المستشار الفني: شركة الجنوب للهندسة SSE",""],["","صفقة رقم 2022/147 ","NE5.623.5.262.130.22.02","إنجاز وتجهيز متوسطة نمط B5/200 R بعين البيضاء (حي مسروق الحاج) / متابعة إنجاز متوسطة نمط B5/200 R بعين البيضاء (حي مسروق الحاج)","مكتب الهندسة المعمارية الحديثة والتراث - سلامي سعاد (SELAMI SOUAD) | المستشار الفني: مكتب الهندسة المعمارية الحديثة والتراث - سلامي سعاد",""],["","اتفاقية رقم 57 بتاريخ 2014/06/01","NK 5.623.6.262.130.12.01","تهيئة وإعادة الاعتبار لمتوسطة الإمام علي تقرت (حصة 02: ترميم دورات المياه)","ش.ذ.م.م بدوي مواد البناء سي.ام.سي",""],["","اتفاقية رقم 60 بتاريخ 2014/06/01","NK 5.623.6.262.130.12.01","تهيئة وإعادة الاعتبار لمتوسطة حاسي بن عبد الله (حصة 12: إنجاز الشبكة الداخلية للغاز للمؤسسة والسكنات الوظيفية + الربط بالشبكة الرئيسية)","مقاولة أشغال البناء والري معمري حسين",""],["","اتفاقية رقم 65 بتاريخ 2014/06/01","NK 5.623.6.262.130.12.01","تهيئة وإعادة الاعتبار لمتوسطة عمر بن الخطاب تماسين (حصة 21: تهيئة وترميم جناح النصف الداخلي)","مؤسسة لعجيلات موسى لأشغال البناء في مختلف مراحله",""],["","اتفاقية رقم 80 بتاريخ 2014/06/20","NK 5.623.6.262.130.12.01","تهيئة وإعادة الاعتبار لمتوسطة أحمد زبانة بالطيبات (حصة 06: ترميم دورة المياه)","مؤسسة أشغال البناء والكهرباء والري - مزار فاروق",""],["","اتفاقية (غير مرقمة/غير مؤرخة)","NK 5.623.6.262.130.12.01","تهيئة وإعادة الاعتبار لمتوسطة أحمد زبانة الطيبات (حصة 10: إنجاز الشبكة الداخلية للغاز للجناح التربوي + الربط بالشبكة الرئيسية)","شركة النهرين والدراسات والإنجازات \"بن روينة علي\"",""],["","دفتر الشروط (تأشيرة رقم 298 بتاريخ 20 فيفري 2011)","NF 5.623.5.262.130.08.03","إنجاز مدرسة أساسية قاعدة 05 بالرويسات (حصة 02: الجناح البيداغوجي ب)","غير محدد (دفتر شروط)",""],["","صفقة رقم 2022/24 (تأشيرة رقم 2022/34 بتاريخ 07 مارس 2022)","NE 583142621302101","إعادة تأهيل وتهيئة المقار التي تحتضن المصالح الخارجية لولاية تقرت - ترميم وتركيب شبكات التيار الضعيف لخزينة ولاية تقرت (حصة: شبكات الإعلام الآلي، الهاتف، التيار المموج، المراقبة والأمن، السرقة، الحرائق + مولد 350 KVA)","مؤسسة نورهان - حجاج أحمد",""],["","دفتر الشروط رقم 02/DEP/2020 (تأشيرة رقم 155/2020 بتاريخ 22 نوفمبر 2020)","2.57.2.FSDRS.421.2012","متابعة الأشغال (دراسة ومتابعة) لإنجاز أمن دائرة بديل بحاسي مسعود واقتناء مولد كهربائي","غير محدد (دفتر شروط)",""],["","صفقة رقم 2012/41 (تأشيرة رقم 2012/57 بتاريخ 18 فيفري 2012)","NF 5.622.1.262.130.11.02","إنجاز ثانوية 800/200 بالحجيرة لقراف (جناح 03: السكنات الوظيفية 07 مساكن)","مؤسسة أشغال البناء كل هياكل الدولة علية العروسي",""],["","صفقة رقم 2012/39 (تأشيرة رقم 2012/55 بتاريخ 18 فيفري 2012)","NF 5.622.1.262.130.11.02","إنجاز ثانوية 800/200 وجبة بالحجيرة لقراف (جناح 01: الأقسام، المخابر والإدارة)","مؤسسة أشغال البناء كل هياكل الدولة علية العروسي",""],["","اتفاقية رقم 140 بتاريخ 2014/07/22","NK 5.623.8.262.130.10.01","إنجاز قاعة للإعلام الآلي (حصة 02: متوسطة رحماني بن مبارك البور)","مؤسسة أشغال البناء والأشغال العمومية الكبرى والري - خضراوي مسعود",""],["","اتفاقية رقم 99 بتاريخ 2014/07/01","NK 5.623.8.262.130.10.01","إنجاز قاعة للإعلام الآلي (حصة 04: متوسطة ميعادي فخر الدين تقرت)","مؤسسة أشغال البناء في مختلف مراحله والدهن والنظافة العمومية والأشغال والكهرباء وحماية استصلاح الأراضي عبعوب سليم",""],["","اتفاقية رقم 107 بتاريخ 2014/07/15","NK 5.622.8.262.130.10.03","إنجاز 04 قاعات للإعلام الآلي للثانويات (حصة 02: ثانوية ابن الهيثم بالنزلة + ثانوية عبد الرحمن الكواكبي بتبسبست)","شركة أو جي سي سي اي جنوب - الهلة الأمين",""],["","اتفاقية رقم 91 بتاريخ 2014/06/30","NK 5.622.6.262.130.12.01","تهيئة وإعادة الاعتبار لثانوية ابن رشيق القيرواني بالطيبات (حصة 04: ترميم دورات المياه)","مؤسسة مايو لأشغال البناء في مختلف مراحله - مايو المشري",""],["","اتفاقية رقم 2014/108 بتاريخ 2014/07/15","NK 5.622.8.262.130.10.03","دراسة تكييف ومتابعة إنجاز 02 قاعات للإعلام الآلي (ثانوية ابن الهيثم النزلة وثانوية عبد الرحمن الكواكبي تبسبست)","مكتب الدراسات التقنية والمعمارية BETA.MAD طاجين نعيم",""],["","اتفاقية مراقبة تقنية رقم 12.GH.30.225","غير مذكور","المراقبة التقنية لإنجاز مشروع EFP قاعدة 04 بعين البيضاء","هيئة المراقبة التقنية للبناء للجنوب (CTC Sud)",""],["","دفتر الشروط (لجنة فتح الأظرفة بتاريخ 25 جويلية 2018)","NK 5.621.3.262.130.11.01","إنجاز 6000 مقعد بيداغوجي بورقلة (حصة 01: كلية الطب 2000 مقعد، حصة 02: كلية البيولوجيا 2000 مقعد، حصة 03: كلية الآداب واللغات 2000 مقعد)","غير محدد (دفتر شروط)",""],["","دفتر الشروط رقم 2016/24 (تأشيرة رقم 2016/24 بتاريخ 16 جوان 2016)","NF 5.622.1.262.130.09.01","إنجاز ثانوية 1000 مقعد بورقلة (حصة: إنجاز سكنات وظيفية)","غير محدد (دفتر شروط)",""],["","صفقة رقم 2017/..... (غير مرقمة)","NK 5.622.1.262.130.11.04","إنجاز قاعة للرياضة بثانوية 300/1000 وجبة بورقلة","م.ش.و.ذ.م.م EURL DESRTECH",""],["","دفتر الشروط رقم 2015/189 (تأشيرة رقم 2015/845 بتاريخ 12 أوت 2015)","NF 5.623.5.262.130.06.08","إنجاز مدرسة أساسية قاعدة 04 بحاسي البستان ورقلة (حصة: 04 سكنات وظيفية)","SARL ROUF (مكتوب بخط اليد)",""],["","صفقة رقم 2014/123 (تأشيرة رقم 2014/486 بتاريخ 27 ماي 2014)","NK 5.623.3.262.130.12.01","إنجاز وتجهيز نصف داخلية صنف 200 وجبة بإكمالية المنقر","مؤسسة أشغال البناء عبعوب سليم",""],["","اتفاقية رقم 2013/407 بتاريخ 2013/09/23","NK 5.623.8.262.130.12.04","دراسة تكييف ومتابعة لمشروع إنجاز نصف داخلية 200 وجبة بمتوسطة المنقر الجديدة","مكتب الدراسات الأصيل للهندسة المعمارية والمراقبة التقنية بحري نجلاء",""],["","ملحق رقم 01 متعلق بالصفقة رقم 2014/123 بتاريخ 2014/05/27 (سحب الأشغال الناقصة وغير المنجزة وإدراج الأشغال الإضافية والتكميلية)","NK 5.623.3.262.130.12.01","إنجاز نصف داخلية صنف 200 وجبة بإكمالية المنقر","مؤسسة أشغال البناء في مختلف مراحله والدهن والنظافة العمومية والأشغال الحضرية والكهرباء وحماية استصلاح الأراضي عبعوب سليم",""],["","صفقة (غير مرقمة / غير مؤرخة)","غير مذكور","دراسة تكيف وإنجاز متوسطة صنف قاعدة 06 بموقع 1600 سكن عمومي إيجاري (LPL) بالنصر - بلدية ورقلة","SARL BELILA SUD",""]],"title":"رقم "}];
+const KEY="archive_web_app_thursday_v1";
+let data=load(), current=0, editing=-1;
+if(typeof qrDialog!=='undefined')qrDialog?.addEventListener('close',()=>stopQRScan());
+function load(){
+ try{
+  let x=localStorage.getItem(KEY);let saved=x?JSON.parse(x):JSON.parse(JSON.stringify(ORIGINAL));
+  // This application intentionally uses the first worksheet only.
+  saved=[saved.find(s=>s.name===ORIGINAL[0].name)||saved[0]||JSON.parse(JSON.stringify(ORIGINAL[0]))];
+  const headers=saved[0].headers, boxIndex=headers.indexOf("رقم العلبة");
+  if(boxIndex<0){headers.push("رقم العلبة");saved[0].rows.forEach(r=>r.push(""));}
+  else saved[0].rows.forEach(r=>{while(r.length<headers.length)r.push("");});
+  return saved;
+ }catch(e){return JSON.parse(JSON.stringify(ORIGINAL))}
+}
+const AUDIT_KEY='archive_local_audit_v1';
+let auditLog=(()=>{try{return JSON.parse(localStorage.getItem(AUDIT_KEY)||'[]')}catch(e){return []}})();
+function logAudit(action,details){const item={id:Date.now()+Math.random(),time:new Date().toISOString(),action,details:String(details||'')};auditLog.unshift(item);if(auditLog.length>3000)auditLog=auditLog.slice(0,3000);try{localStorage.setItem(AUDIT_KEY,JSON.stringify(auditLog))}catch(e){console.warn('Audit log storage full',e)}}
+function openAudit(){renderAudit();auditDialog.showModal()}
+function renderAudit(){document.getElementById('auditSummary').textContent=`عدد الحركات المسجلة: ${auditLog.length} — محفوظة محلياً على هذا الجهاز`;document.getElementById('auditList').innerHTML=auditLog.length?'<table><thead><tr><th>التاريخ والوقت</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody>'+auditLog.map(x=>`<tr><td>${esc(new Date(x.time).toLocaleString('ar-DZ'))}</td><td>${esc(x.action)}</td><td>${esc(x.details)}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">لا توجد تعديلات مسجلة بعد.</div>'}
+function exportAudit(){const rows=[['التاريخ والوقت','العملية','التفاصيل'],...auditLog.map(x=>[x.time,x.action,x.details])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='archive-audit-log.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function clearAudit(){if(!confirm('هل تريد مسح سجل التعديلات فقط؟ لن تتأثر سجلات الأرشيف.'))return;auditLog=[];localStorage.setItem(AUDIT_KEY,'[]');renderAudit()}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderStats(){
+ const s=data[current], total=s.rows.length, bi=s.headers.indexOf("رقم العلبة");
+ const boxes=bi<0?[]:[...new Set(s.rows.map(r=>String(r[bi]??"").trim()).filter(Boolean))];
+ const unboxed=bi<0?total:s.rows.filter(r=>!String(r[bi]??"").trim()).length;
+ const dup=duplicateGroups().length;
+ document.getElementById("stats").innerHTML=[
+ ["إجمالي السجلات",total],["عدد العلب",boxes.length],["سجلات دون رقم علبة",unboxed],["مجموعات التكرار المحتملة",dup],["عدد الحقول",s.headers.length],["ملفات مُعارة",loans.filter(x=>x.status==="مُعار").length],["حالة الحفظ","محلي"]
+ ].map(x=>`<div class="card"><small>${x[0]}</small><div class="num">${x[1]}</div></div>`).join("");
+}
+function renderTabs(){document.getElementById("tabs").innerHTML=data.map((s,i)=>`<button class="tab ${i===current?'active':''}" onclick="selectSheet(${i})">${esc(s.name)}</button>`).join("")}
+function selectSheet(i){current=i;document.getElementById("search").value="";render()}
+function renderTable(){
+ const s=data[current], q=document.getElementById("search").value.trim().toLowerCase();
+ const visible=s.rows.map((r,i)=>({r,i})).filter(x=>!q||x.r.some(v=>String(v).toLowerCase().includes(q)));
+ document.getElementById("sheetTitle").textContent=s.name;
+ document.getElementById("count").textContent=`${visible.length} من ${s.rows.length} سجل`;
+ if(!visible.length){document.getElementById("table").innerHTML='<div class="empty">لا توجد نتائج مطابقة</div>';return}
+ let h='<table><thead><tr>'+s.headers.map(x=>`<th>${esc(x)}</th>`).join('')+'<th>إجراءات</th></tr></thead><tbody>';
+ for(const x of visible){h+='<tr>'+s.headers.map((_,j)=>`<td>${esc(x.r[j]??"")}</td>`).join('')+`<td class="actions"><button class="secondary" onclick="openEdit(${x.i})">تعديل</button> <button class="secondary" onclick="printLabel(${x.i})">طباعة ملصق</button> <button class="secondary" onclick="openAttachments(${x.i})">مرفقات</button> <button class="danger" onclick="deleteRow(${x.i})">حذف</button></td></tr>`}
+ document.getElementById("table").innerHTML=h+'</tbody></table>';
+}
+function render(){renderStats();renderTabs();renderTable()}
+document.getElementById("search").addEventListener("input",renderTable);
+function openAdd(){editing=-1;buildForm([]);document.getElementById("editTitle").textContent="إضافة سجل جديد";editor.showModal()}
+function openEdit(i){editing=i;buildForm(data[current].rows[i]);document.getElementById("editTitle").textContent="تعديل السجل";editor.showModal()}
+function buildForm(row){const s=data[current];document.getElementById("fields").innerHTML=s.headers.map((h,i)=>`<div class="field"><label>${esc(h)}</label><textarea id="f${i}">${esc(row[i]??"")}</textarea></div>`).join("")}
+function saveRecord(){const s=data[current], row=s.headers.map((_,i)=>document.getElementById("f"+i).value);const action=editing<0?"إضافة سجل":"تعديل سجل",detail=rowLabel(row)||s.name;if(editing<0)s.rows.push(row);else s.rows[editing]=row;logAudit(action,detail);editor.close();persist()}
+function deleteRow(i){if(confirm("هل تريد حذف هذا السجل؟ لا يمكن التراجع بعد الحذف.")){const detail=rowLabel(data[current].rows[i]);data[current].rows.splice(i,1);logAudit("حذف سجل",detail);persist()}}
+function resetData(){if(confirm("سيتم إلغاء كل التعديلات المحلية والعودة إلى بيانات ملف Excel الأصلية. هل تتابع؟")){data=JSON.parse(JSON.stringify(ORIGINAL));logAudit("استعادة البيانات الأصلية","إعادة السجلات إلى نسخة ملف Excel المضمنة");persist()}}
+function exportCSV(){const s=data[current];const rows=[s.headers,...s.rows];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=s.name.replace(/[\\/:*?"<>|]/g,"_")+".csv";a.click();URL.revokeObjectURL(a.href)}
+
+let pendingExcel=null;
+function normHead(v){return String(v??"").toLowerCase().replace(/[\s_\-ـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه");}
+async function importExcelFile(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ try{
+  if(!window.XLSX)throw new Error("مكتبة قراءة Excel غير متاحة. اتصل بالإنترنت ثم أعد فتح التطبيق.");
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+  const sheet=wb.SheetNames[0];if(!sheet)throw new Error("الملف لا يحتوي على ورقة عمل.");
+  const matrix=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,defval:"",raw:false,blankrows:false});
+  const clean=matrix.filter(row=>row.some(v=>String(v??"").trim()!==""));
+  if(clean.length<2)throw new Error("لم أجد عناوين وأي سجلات في الورقة الأولى.");
+  let headers=clean[0].map((v,i)=>String(v??"").trim()||`حقل ${i+1}`);
+  const seen={};headers=headers.map(h=>{seen[h]=(seen[h]||0)+1;return seen[h]>1?`${h} (${seen[h]})`:h});
+  const rows=clean.slice(1).map(row=>headers.map((_,i)=>{const v=row[i];return String(v??"").trim()}));
+  pendingExcel={fileName:file.name,sheet,headers,rows};
+  const target=data[current];
+  document.getElementById("importSummary").textContent=`الملف: ${file.name} — الورقة: ${sheet} — عدد السجلات: ${rows.length}`;
+  document.getElementById("importMapping").innerHTML=headers.map((h,i)=>{
+   const match=target.headers.find(x=>normHead(x)===normHead(h));
+   const opts=target.headers.map(x=>`<option value="${esc(x)}" ${x===match?'selected':''}>${esc(x)}</option>`).join("");
+   return `<label>${esc(h)}<select data-source="${i}"><option value="__new__" ${match?'':'selected'}>إنشاء حقل جديد بنفس الاسم</option>${opts}</select></label>`;
+  }).join("");
+  document.getElementById("importSample").innerHTML='<table><thead><tr>'+headers.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr></thead><tbody>'+rows.slice(0,5).map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join('')+'</tbody></table><div class="note">عرض أول '+Math.min(5,rows.length)+' سجلات من الملف.</div>';
+  document.querySelector('input[name="importMode"][value="append"]').checked=true;
+  document.getElementById("skipDuplicates").checked=true;
+  importPreview.showModal();
+ }catch(err){alert("تعذر قراءة الملف: "+(err.message||err));}
+ finally{input.value="";}
+}
+function commitExcelImport(){
+ if(!pendingExcel)return;
+ const target=data[current],src=pendingExcel;
+ const selects=[...document.querySelectorAll('#importMapping select')];
+ const mapping=selects.map((el,i)=>el.value==="__new__"?src.headers[i]:el.value);
+ const union=[...target.headers];mapping.forEach(h=>{if(!union.includes(h))union.push(h)});
+ if(!union.includes("رقم العلبة"))union.push("رقم العلبة");
+ const convert=row=>{const out=Array(union.length).fill("");mapping.forEach((h,i)=>{const j=union.indexOf(h);if(j>=0)out[j]=row[i]??""});return out};
+ const incoming=src.rows.map(convert);
+ const mode=document.querySelector('input[name="importMode"]:checked').value;
+ const skip=document.getElementById("skipDuplicates").checked;
+ const existing=mode==="replace"?[]:target.rows.map(r=>union.map((_,i)=>{const old=target.headers.indexOf(union[i]);return old>=0?(r[old]??""):""}));
+ const key=row=>row.map(v=>String(v??"").trim().toLowerCase()).join("¦");
+ const seen=new Set(existing.map(key));let duplicates=0,accepted=[];
+ for(const row of incoming){const k=key(row);if(skip&&seen.has(k)){duplicates++;continue}accepted.push(row);seen.add(k)}
+ const finalRows=mode==="replace"?accepted:existing.concat(accepted);
+ if(!confirm(`ملخص الاستيراد:\nالسجلات في الملف: ${incoming.length}\nسجلات مكررة سيتم تجاهلها: ${duplicates}\nالسجلات التي ستُعتمد: ${accepted.length}\n\n${mode==="replace"?"سيتم استبدال السجلات الحالية.":"ستضاف السجلات إلى القائمة الحالية."}\nهل تريد المتابعة؟`))return;
+ target.headers=union;target.rows=finalRows;logAudit("استيراد Excel",`اعتماد ${accepted.length} سجل وتجاهل ${duplicates} مكرر`);
+ try{persist();importPreview.close();pendingExcel=null;alert(`اكتمل الاستيراد. تمت إضافة/اعتماد ${accepted.length} سجل، وتجاهل ${duplicates} سجل مكرر.`)}catch(e){alert("تعذر حفظ البيانات. صدّر نسخة احتياطية وتأكد من مساحة التخزين.")}
+}
+function exportBackup(){
+ const payload={app:"Archive Inventory",version:4,createdAt:new Date().toISOString(),data,loans,auditLog,boxMovements,boxStocktake};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="archive-inventory-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function restoreBackup(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ try{const obj=JSON.parse(await f.text());const restored=Array.isArray(obj)?obj:obj.data;
+  if(!Array.isArray(restored)||!restored.length||!Array.isArray(restored[0].headers)||!Array.isArray(restored[0].rows))throw new Error("صيغة النسخة الاحتياطية غير صحيحة.");
+  if(!confirm("سيتم استبدال البيانات الحالية بالنسخة الاحتياطية. هل أنشأت نسخة من بياناتك الحالية؟"))return;
+  data=[{...restored[0],headers:[...restored[0].headers],rows:restored[0].rows.map(r=>[...r])}];loans=Array.isArray(obj.loans)?obj.loans:[];localStorage.setItem(LOAN_KEY,JSON.stringify(loans));auditLog=Array.isArray(obj.auditLog)?obj.auditLog:[];localStorage.setItem(AUDIT_KEY,JSON.stringify(auditLog));boxMovements=Array.isArray(obj.boxMovements)?obj.boxMovements:[];localStorage.setItem(BOX_MOVE_KEY,JSON.stringify(boxMovements));boxStocktake=Array.isArray(obj.boxStocktake)?obj.boxStocktake:[];localStorage.setItem(BOX_STOCKTAKE_KEY,JSON.stringify(boxStocktake));current=0;
+  if(!data[0].headers.includes("رقم العلبة")){data[0].headers.push("رقم العلبة");data[0].rows.forEach(r=>r.push(""))}
+  logAudit("استرجاع نسخة احتياطية","تم استرجاع بيانات الأرشيف والحركات من ملف JSON");persist();alert("تم استرجاع النسخة الاحتياطية بنجاح.");
+ }catch(e){alert("تعذر استرجاع النسخة: "+e.message)}finally{input.value=""}
+}
+
+const LOAN_KEY='archive_local_loans_v1';
+let loans=(()=>{try{return JSON.parse(localStorage.getItem(LOAN_KEY)||'[]')}catch(e){return []}})();
+function saveLoans(){localStorage.setItem(LOAN_KEY,JSON.stringify(loans));renderLoans();renderStats()}
+function rowLabel(r){const s=data[current],h=s.headers;const pick=(terms)=>{const i=h.findIndex(x=>terms.some(t=>normHead(x).includes(normHead(t))));return i>=0?String(r[i]||''):''};return [pick(['رقم العملية','رقم']),pick(['عنوان العملية','عنوان','المشروع']),pick(['رقم العلبة'])].filter(Boolean).join(' — ')}
+function openLoans(){const s=data[current];document.getElementById('loanRecord').innerHTML=s.rows.map((r,i)=>`<option value="${i}">${esc(rowLabel(r)||('السجل '+(i+1)))}</option>`).join('');document.getElementById('loanDate').value=new Date().toISOString().slice(0,10);renderLoans();loansDialog.showModal()}
+function saveLoan(){const idx=Number(document.getElementById('loanRecord').value),r=data[current].rows[idx];if(!r){alert('اختر سجلاً صحيحاً.');return}const borrower=document.getElementById('loanBorrower').value.trim();if(!borrower){alert('أدخل اسم المستعير أو المصلحة.');return}loans.unshift({id:Date.now(),sheet:data[current].name,label:rowLabel(r),borrower,date:document.getElementById('loanDate').value,due:document.getElementById('loanDue').value,notes:document.getElementById('loanNotes').value,status:'مُعار',returned:'',snapshot:r.slice()});logAudit('إعارة ملف',`${rowLabel(r)} — المستعير: ${borrower}`);document.getElementById('loanBorrower').value='';document.getElementById('loanDue').value='';document.getElementById('loanNotes').value='';saveLoans();alert('تم تسجيل الإعارة محلياً.')}
+function renderLoans(){const active=loans.filter(x=>x.status==='مُعار').length;document.getElementById('loansSummary').textContent=`إجمالي الحركات: ${loans.length} — ملفات ما زالت مُعارة: ${active}`;document.getElementById('loansList').innerHTML=loans.length?loans.map(x=>`<div class="card" style="margin:8px 0"><b>${esc(x.label)}</b><div>المستعير: ${esc(x.borrower)} — الإعارة: ${esc(x.date||'')} — الإرجاع المتوقع: ${esc(x.due||'غير محدد')}</div><div>الحالة: <b>${esc(x.status)}</b>${x.returned?' — تاريخ الإرجاع: '+esc(x.returned):''}</div>${x.notes?'<div>ملاحظات: '+esc(x.notes)+'</div>':''}${x.status==='مُعار'?`<button style="margin-top:8px" onclick="returnLoan(${x.id})">تسجيل الإرجاع</button>`:''}</div>`).join(''):'<div class="empty">لا توجد حركات إعارة مسجلة.</div>'}
+function returnLoan(id){const x=loans.find(v=>v.id===id);if(!x)return;const d=prompt('أدخل تاريخ الإرجاع (YYYY-MM-DD):',new Date().toISOString().slice(0,10));if(d===null)return;x.status='مُعاد';x.returned=d;logAudit('إرجاع ملف',`${x.label} — المستعير: ${x.borrower} — تاريخ الإرجاع: ${d}`);saveLoans();}
+function loanReport(){const active=loans.filter(x=>x.status==='مُعار'),returned=loans.filter(x=>x.status==='مُعاد');const html=`<html dir="rtl"><meta charset="utf-8"><title>تقرير حركة الأرشيف</title><body style="font-family:Tahoma;padding:20px"><h2>تقرير حركة إعارة الأرشيف</h2><p>إجمالي الحركات: ${loans.length} | لا تزال معارة: ${active.length} | أعيدت: ${returned.length}</p><table border="1" cellpadding="7" cellspacing="0" style="border-collapse:collapse;width:100%"><tr><th>السجل</th><th>المستعير</th><th>تاريخ الإعارة</th><th>المتوقع</th><th>الإرجاع</th><th>الحالة</th></tr>${loans.map(x=>`<tr><td>${esc(x.label)}</td><td>${esc(x.borrower)}</td><td>${esc(x.date)}</td><td>${esc(x.due)}</td><td>${esc(x.returned)}</td><td>${esc(x.status)}</td></tr>`).join('')}</table><script>window.onload=()=>window.print()<\/script></body></html>`;const w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة لعرض التقرير.');return}w.document.write(html);w.document.close()}
+
+
+// Local attachment store: IndexedDB keeps image/PDF files on this device.
+const ATTACH_DB='archive-local-attachments-v1'; let attachRowIndex=-1,attachKey='';
+function rowFingerprint(row){return data[current].name+'::'+JSON.stringify(row);}
+function openAttachDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(ATTACH_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('files'))req.result.createObjectStore('files',{keyPath:'id',autoIncrement:true})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function openAttachments(i){attachRowIndex=i;attachKey=rowFingerprint(data[current].rows[i]);document.getElementById('attachTitle').textContent=rowLabel(data[current].rows[i]);document.getElementById('attachFiles').value='';await renderAttachments();attachDialog.showModal()}
+async function saveAttachments(){const files=[...document.getElementById('attachFiles').files];if(!files.length){alert('اختر صورة أو ملف PDF أولاً.');return}try{const db=await openAttachDB();await new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite'),st=tx.objectStore('files');files.forEach(f=>st.add({key:attachKey,name:f.name,type:f.type||'application/octet-stream',blob:f,addedAt:new Date().toISOString()}));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();document.getElementById('attachFiles').value='';await renderAttachments();alert('تم حفظ المرفقات على هذا الجهاز.')}catch(e){alert('تعذر حفظ المرفقات: '+e.message)}}
+async function renderAttachments(){const db=await openAttachDB();const all=await new Promise((resolve,reject)=>{const q=db.transaction('files').objectStore('files').getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});db.close();const items=all.filter(x=>x.key===attachKey);document.getElementById('attachList').innerHTML=items.length?items.map(x=>`<div class="card" style="margin:7px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${esc(x.name)} <small>${esc(x.type)}</small></span><span><button class="secondary" onclick="openAttachmentFile(${x.id})">فتح</button> <button class="danger" onclick="deleteAttachment(${x.id})">حذف</button></span></div>`).join(''):'<div class="empty">لا توجد مرفقات لهذا السجل.</div>'}
+async function openAttachmentFile(id){const db=await openAttachDB();const x=await new Promise((resolve,reject)=>{const q=db.transaction('files').objectStore('files').get(id);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});db.close();if(x){const u=URL.createObjectURL(x.blob);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}}
+async function deleteAttachment(id){if(!confirm('حذف هذا المرفق؟'))return;const db=await openAttachDB();await new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();renderAttachments()}
+let qrStream=null, qrScanTimer=null, qrDetector=null, qrTorchOn=false;
+function openQRTools(){const s=data[current],bi=s.headers.indexOf('رقم العلبة'),boxes=[...new Set(s.rows.map(r=>String(r[bi]??'').trim()).filter(Boolean))];if(bi<0||!boxes.length){alert('لا توجد أرقام علب مسجلة. أضف رقم علبة إلى سجل واحد على الأقل.');return}document.getElementById('qrBoxSelect').innerHTML=boxes.map(x=>`<option>${esc(x)}</option>`).join('');makeBoxQR();qrDialog.showModal()}
+function makeBoxQR(){
+ const box=document.getElementById('qrBoxSelect').value,el=document.getElementById('qrCanvas');el.innerHTML='';
+ try{const qr=new ArchiveQR(-1,0);qr.addData('ARCHIVE-BOX:'+box);qr.make();const n=qr.getModuleCount(),scale=6,quiet=4,size=(n+quiet*2)*scale;const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect((c+quiet)*scale,(r+quiet)*scale,scale,scale);canvas.style.width='240px';canvas.style.height='240px';canvas.style.maxWidth='100%';canvas.setAttribute('aria-label','رمز QR للعلبة '+box);el.appendChild(canvas);}catch(e){el.textContent='تعذر إنشاء الرمز: '+e.message;console.error(e)}
+}
+function printBoxQR(){const box=document.getElementById('qrBoxSelect').value,canvas=document.querySelector('#qrCanvas canvas'),img=document.querySelector('#qrCanvas img');const src=canvas?canvas.toDataURL():img?.src;if(!src){alert('لم يتم إنشاء الرمز بعد.');return}const w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة للطباعة.');return}w.document.write(`<html dir="rtl"><meta charset="utf-8"><body style="font-family:Tahoma;text-align:center;padding:25px"><h2>علبة رقم ${esc(box)}</h2><img src="${src}" style="width:220px;height:220px"><p>جرد الأرشيف</p><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
+function showQRResult(value){
+ const out=document.getElementById('qrScanResult');
+ const raw=String(value??'').trim();
+ out.textContent='تمت قراءة الرمز: '+raw;
+ if(raw.startsWith('ARCHIVE-BOX:')){
+  const box=raw.slice('ARCHIVE-BOX:'.length).trim();
+  stopQRScan();
+  const s=data[current],bi=s.headers.findIndex(h=>String(h).trim()==='رقم العلبة');
+  const matches=bi<0?[]:s.rows.map((r,i)=>({r,i})).filter(x=>String(x.r[bi]??'').trim()===box);
+  if(!matches.length){out.textContent='تمت قراءة رقم العلبة '+box+'، لكن لم يُعثر على سجلات مرتبطة بها في هذا الجهاز.';return;}
+  document.getElementById('search').value='';
+  const summary=document.getElementById('boxesSummary');
+  const list=document.getElementById('boxesList');
+  summary.textContent=`العلبة رقم ${box} — عدد السجلات: ${matches.length}`;
+  list.innerHTML=`<div class="card" style="margin-bottom:10px"><b>محتويات العلبة رقم ${esc(box)}</b><div class="sub" style="color:#667085">${matches.length} سجل مرتبط بهذه العلبة</div></div><div style="overflow:auto"><table><thead><tr>${s.headers.map(h=>`<th>${esc(h)}</th>`).join('')}<th>إجراء</th></tr></thead><tbody>${matches.map(x=>`<tr>${s.headers.map((_,j)=>`<td>${esc(x.r[j]??'')}</td>`).join('')}<td><button class="secondary" onclick="openEdit(${x.i});boxesDialog.close()">تعديل</button> <button class="secondary" onclick="printLabel(${x.i})">طباعة الملصق</button></td></tr>`).join('')}</tbody></table></div>`;
+  if(qrDialog.open)qrDialog.close();
+  boxesDialog.showModal();
+  logAudit('عرض محتويات علبة عبر QR',box);
+ } else {
+  out.textContent='هذا الرمز ليس رمز علبة تابعاً لتطبيق جرد الأرشيف.';
+ }
+}
+async function startQRScan(){
+ stopQRScan();
+ if(!('BarcodeDetector' in window)){document.getElementById('qrScanResult').textContent='هذا المتصفح لا يوفر قارئ QR مدمجاً. جرّب فتح الصفحة في Chrome وتأكد من استخدام HTTPS، أو اختر صورة الرمز إذا كان قارئ الصور متاحاً.';return}
+ if(!navigator.mediaDevices?.getUserMedia){document.getElementById('qrScanResult').textContent='الكاميرا غير متاحة في طريقة فتح الصفحة الحالية. افتحها عبر HTTPS واسمح باستخدام الكاميرا.';return}
+ try{
+  const formats=await BarcodeDetector.getSupportedFormats();if(!formats.includes('qr_code'))throw new Error('المتصفح لا يدعم صيغة QR');
+  qrDetector=new BarcodeDetector({formats:['qr_code']});qrStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+  const v=document.getElementById('qrVideo');v.srcObject=qrStream;v.style.display='block';await v.play();
+  const track=qrStream.getVideoTracks()[0],caps=track.getCapabilities?.();const torchBtn=document.getElementById('qrTorchBtn');torchBtn.style.display=caps?.torch?'inline-block':'none';qrTorchOn=false;torchBtn.textContent='تشغيل الفلاش';
+  document.getElementById('qrScanResult').textContent='وجّه الكاميرا إلى رمز QR وثبّت الهاتف قليلاً...';
+  const scan=async()=>{if(!qrStream)return;try{if(v.readyState>=2){const codes=await qrDetector.detect(v);if(codes.length){showQRResult(codes[0].rawValue);return}}}catch(e){}qrScanTimer=requestAnimationFrame(scan)};scan();
+ }catch(e){stopQRScan();document.getElementById('qrScanResult').textContent='تعذر تشغيل الكاميرا: '+(e.message||e)+' — تحقق من إذن الكاميرا وافتح الصفحة عبر HTTPS.'}
+}
+async function scanQRImage(input){const f=input.files?.[0];input.value='';if(!f)return;if(!('BarcodeDetector' in window)){document.getElementById('qrScanResult').textContent='قراءة الصور غير مدعومة في هذا المتصفح. افتح الصفحة في Chrome محدّث.';return}try{const detector=new BarcodeDetector({formats:['qr_code']});const bitmap=await createImageBitmap(f);const codes=await detector.detect(bitmap);bitmap.close?.();if(codes.length)showQRResult(codes[0].rawValue);else document.getElementById('qrScanResult').textContent='لم يتم العثور على رمز QR واضح في الصورة. جرّب صورة أقرب وأكثر وضوحاً.'}catch(e){document.getElementById('qrScanResult').textContent='تعذرت قراءة الصورة: '+(e.message||e)}}
+async function toggleQRTorch(){if(!qrStream)return;const track=qrStream.getVideoTracks()[0];try{qrTorchOn=!qrTorchOn;await track.applyConstraints({advanced:[{torch:qrTorchOn}]});document.getElementById('qrTorchBtn').textContent=qrTorchOn?'إيقاف الفلاش':'تشغيل الفلاش'}catch(e){qrTorchOn=false;document.getElementById('qrScanResult').textContent='الفلاش غير مدعوم في هذه الكاميرا.'}}
+function stopQRScan(){if(qrScanTimer)cancelAnimationFrame(qrScanTimer);qrScanTimer=null;if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}qrTorchOn=false;const v=document.getElementById('qrVideo');if(v){v.pause();v.srcObject=null;v.style.display='none'}const b=document.getElementById('qrTorchBtn');if(b)b.style.display='none'}
+
+
+function duplicateGroups(){
+ const s=data[current], hi=s.headers.findIndex(h=>/عنوان العملية|عنوان المشروع|الموضوع/i.test(h)), ni=s.headers.findIndex(h=>/رقم العملية/i.test(h));
+ const map=new Map();s.rows.forEach((r,i)=>{const a=String(r[ni>=0?ni:0]??"").trim().toLowerCase(),b=String(r[hi>=0?hi:1]??"").trim().toLowerCase();const key=(a+'|'+b).replace(/\s+/g,' ');if((a||b)&&key!=='|'){if(!map.has(key))map.set(key,[]);map.get(key).push(i)}});
+ return [...map.entries()].filter(x=>x[1].length>1).map(([key,indices])=>({key,indices}));
+}
+function showDuplicates(){
+ const groups=duplicateGroups();document.getElementById('duplicatesSummary').textContent=`تم العثور على ${groups.length} مجموعة محتملة. هذه اقتراحات للمراجعة وليست حذفاً تلقائياً.`;
+ const s=data[current];document.getElementById('duplicatesList').innerHTML=groups.length?groups.map((g,n)=>`<div class="card" style="margin-bottom:9px"><b>مجموعة ${n+1} — ${g.indices.length} سجلات</b><div style="font-size:13px;margin-top:7px">${g.indices.map(i=>`<div style="padding:5px;border-top:1px solid #eee">${esc(s.rows[i][2]||'بلا رقم عملية')} — ${esc(s.rows[i][3]||'بلا عنوان')} <button class="secondary" onclick="openEdit(${i});duplicatesDialog.close()">مراجعة</button></div>`).join('')}</div></div>`).join(''):'<div class="empty">لم يتم العثور على مجموعات مكررة وفق رقم العملية والعنوان.</div>';
+ duplicatesDialog.showModal();
+}
+function manageBoxes(){
+ const s=data[current],bi=s.headers.indexOf('رقم العلبة'),groups=new Map();
+ if(bi>=0)s.rows.forEach((r,i)=>{const no=String(r[bi]??'').trim()||'غير محدد';if(!groups.has(no))groups.set(no,[]);groups.get(no).push(i)});
+ const entries=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar',{numeric:true}));
+ document.getElementById('boxesSummary').textContent=`${entries.filter(x=>x[0]!=='غير محدد').length} علبة مسجلة — ${s.rows.length} سجل`;
+ document.getElementById('boxesList').innerHTML=entries.length?entries.map(([no,ids])=>{const last=boxMovements.filter(m=>m.box===no).sort((a,b)=>(b.id||0)-(a.id||0))[0],loc=last?.to||'غير محدد';return `<div class="card" style="margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>${esc(no)}</b><div class="sub" style="color:#667085">${ids.length} سجل — الموقع: ${esc(loc)}</div></div><div><button onclick="viewBox('${encodeURIComponent(no)}')">عرض المحتويات</button> <button class="secondary" onclick="openBoxMove('${encodeURIComponent(no)}')">تسجيل نقل / موقع</button></div></div>`}).join(''):'<div class="empty">لا توجد علب مسجلة بعد.</div>';
+ boxesDialog.showModal();
+}
+const BOX_MOVE_KEY='archive_box_movements_v1';
+let boxMovements=(()=>{try{return JSON.parse(localStorage.getItem(BOX_MOVE_KEY)||'[]')}catch(e){return []}})();
+let activeMoveBox='';
+function boxCurrentLocation(box){const a=boxMovements.filter(m=>m.box===box).sort((x,y)=>(y.id||0)-(x.id||0));return a[0]?.to||''}
+function openBoxMove(encoded){activeMoveBox=decodeURIComponent(encoded);const currentLoc=boxCurrentLocation(activeMoveBox);document.getElementById('boxMoveTitle').textContent='العلبة رقم '+activeMoveBox;document.getElementById('boxMoveFrom').value=currentLoc||'غير محدد';document.getElementById('boxMoveTo').value='';document.getElementById('boxMoveDate').value=new Date().toISOString().slice(0,10);document.getElementById('boxMoveNote').value='';renderBoxMoveHistory();boxMoveDialog.showModal()}
+function saveBoxMove(){const to=document.getElementById('boxMoveTo').value.trim();if(!to){alert('أدخل الموقع الجديد للعلبة.');return}const from=boxCurrentLocation(activeMoveBox)||'غير محدد',date=document.getElementById('boxMoveDate').value||new Date().toISOString().slice(0,10),note=document.getElementById('boxMoveNote').value.trim();boxMovements.unshift({id:Date.now(),box:activeMoveBox,from,to,date,note});localStorage.setItem(BOX_MOVE_KEY,JSON.stringify(boxMovements));logAudit('حركة علبة',`العلبة ${activeMoveBox}: ${from} ← ${to}${note?' — '+note:''}`);document.getElementById('boxMoveFrom').value=to;document.getElementById('boxMoveTo').value='';document.getElementById('boxMoveNote').value='';renderBoxMoveHistory();manageBoxesRefreshIfOpen();alert('تم حفظ موقع العلبة وحركتها محلياً.')}
+function renderBoxMoveHistory(){const el=document.getElementById('boxMoveHistory');if(!el)return;const items=boxMovements.filter(m=>m.box===activeMoveBox);el.innerHTML='<b>سجل حركات العلبة</b>'+ (items.length?items.map(m=>`<div class="card" style="margin:7px 0"><b>${esc(m.date||'')}</b><div>${esc(m.from||'غير محدد')} ← ${esc(m.to||'')}</div>${m.note?`<div class="sub">${esc(m.note)}</div>`:''}</div>`).join(''):'<div class="empty">لا توجد حركات سابقة لهذه العلبة.</div>')}
+function manageBoxesRefreshIfOpen(){if(document.getElementById('boxesDialog')?.open){const d=document.getElementById('boxesDialog');d.close();manageBoxes()}}
+function getBoxLocationReportRows(){
+ const s=data[current],bi=s.headers.indexOf('رقم العلبة'),groups=new Map();
+ if(bi<0)return [];
+ s.rows.forEach(r=>{const box=String(r[bi]??'').trim();if(!box)return;groups.set(box,(groups.get(box)||0)+1)});
+ return [...groups.entries()].map(([box,count])=>{const moves=boxMovements.filter(m=>m.box===box).sort((a,b)=>(b.id||0)-(a.id||0)),last=moves[0],location=last?.to||'';return {box,count,location:location||'غير محدد',known:!!location,lastDate:last?.date||'',note:last?.note||'',moves:moves.length}}).sort((a,b)=>a.box.localeCompare(b.box,'ar',{numeric:true}));
+}
+function filteredBoxLocationRows(){const q=(document.getElementById('boxLocationQuery')?.value||'').trim().toLocaleLowerCase(),f=document.getElementById('boxLocationFilter')?.value||'all';return getBoxLocationReportRows().filter(x=>(f==='all'||(f==='located'?x.known:!x.known))&&(!q||x.box.toLocaleLowerCase().includes(q)||x.location.toLocaleLowerCase().includes(q)));}
+function openBoxLocationReport(){document.getElementById('boxLocationQuery').value='';document.getElementById('boxLocationFilter').value='all';renderBoxLocationReport();boxLocationReportDialog.showModal()}
+function renderBoxLocationReport(){const all=getBoxLocationReportRows(),rows=filteredBoxLocationRows();document.getElementById('boxLocationSummary').textContent=`إجمالي العلب: ${all.length} — بموقع محدد: ${all.filter(x=>x.known).length} — دون موقع: ${all.filter(x=>!x.known).length} — المعروض: ${rows.length}`;const el=document.getElementById('boxLocationOutput');if(!rows.length){el.innerHTML='<div class="empty">لا توجد علب تطابق البحث أو التصفية.</div>';return}el.innerHTML='<table style="width:100%;border-collapse:collapse"><thead><tr><th>رقم العلبة</th><th>عدد الملفات</th><th>الموقع الحالي</th><th>آخر نقل</th><th>عدد الحركات</th><th>ملاحظات آخر نقل</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${esc(x.box)}</td><td>${x.count}</td><td>${esc(x.location)}</td><td>${esc(x.lastDate||'—')}</td><td>${x.moves}</td><td>${esc(x.note||'—')}</td></tr>`).join('')+'</tbody></table>'}
+function boxLocationExportData(){return [['رقم العلبة','عدد الملفات','الموقع الحالي','آخر نقل','عدد الحركات','ملاحظات آخر نقل'],...filteredBoxLocationRows().map(x=>[x.box,x.count,x.location,x.lastDate,x.moves,x.note])]}
+function exportBoxLocationReport(){const rows=boxLocationExportData();if(rows.length===1){alert('لا توجد نتائج للتصدير.');return}const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='archive-box-locations.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function printBoxLocationReport(){const rows=filteredBoxLocationRows();if(!rows.length){alert('لا توجد نتائج للطباعة.');return}const body=rows.map(x=>`<tr><td>${esc(x.box)}</td><td>${x.count}</td><td>${esc(x.location)}</td><td>${esc(x.lastDate||'—')}</td><td>${x.moves}</td><td>${esc(x.note||'—')}</td></tr>`).join('');const w=window.open('','_blank');if(!w){alert('اسمح بفتح نافذة الطباعة ثم أعد المحاولة.');return}w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير مواقع العلب</title><style>body{font-family:Tahoma,Arial;margin:12mm}h2{text-align:center}table{border-collapse:collapse;width:100%;font-size:10pt}th,td{border:1px solid #333;padding:6px;text-align:right}th{background:#eee}</style><h2>تقرير مواقع علب الأرشيف</h2><p>تاريخ التقرير: ${new Date().toLocaleDateString('ar-DZ')} — عدد العلب: ${rows.length}</p><table><thead><tr><th>رقم العلبة</th><th>عدد الملفات</th><th>الموقع الحالي</th><th>آخر نقل</th><th>عدد الحركات</th><th>ملاحظات</th></tr></thead><tbody>${body}</tbody></table></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)}
+function viewBox(encoded){
+ const no=decodeURIComponent(encoded),s=data[current],bi=s.headers.indexOf('رقم العلبة');
+ const ids=s.rows.map((r,i)=>({r,i})).filter(x=>(String(x.r[bi]??'').trim()||'غير محدد')===no);
+ const title=`محتويات العلبة: ${no}`;
+ let html=`<h2 style="text-align:center">${esc(title)}</h2><p>عدد السجلات: ${ids.length}</p><table style="width:100%;border-collapse:collapse"><thead><tr>${s.headers.map(h=>`<th style="border:1px solid #555;padding:6px">${esc(h)}</th>`).join('')}</tr></thead><tbody>${ids.map(x=>`<tr>${s.headers.map((_,j)=>`<td style="border:1px solid #555;padding:6px">${esc(x.r[j]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ const w=window.open('','_blank');if(!w){alert('اسمح بفتح النوافذ المنبثقة لطباعة محتويات العلبة.');return}w.document.write(`<html dir="rtl"><meta charset="utf-8"><title>${esc(title)}</title><body style="font-family:Tahoma,Arial;padding:20px">${html}<dialog id="smartReportsDialog" style="width:min(1100px,96vw);max-height:90vh;border:0;border-radius:14px;padding:18px;box-shadow:0 10px 40px #0004">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">التقارير والبحث المتقدم</h2><button class="secondary" onclick="smartReportsDialog.close()">إغلاق</button></div>
+ <div class="formgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0">
+  <div class="field"><label>السنة</label><select id="reportYear" onchange="renderSmartReport()"><option value="">كل السنوات</option></select></div>
+  <div class="field"><label>المقاولة</label><select id="reportContractor" onchange="renderSmartReport()"><option value="">كل المقاولات</option></select></div>
+  <div class="field"><label>رقم العلبة</label><select id="reportBox" onchange="renderSmartReport()"><option value="">كل العلب</option></select></div>
+  <div class="field"><label>بحث برقم العملية أو العنوان</label><input id="reportQuery" placeholder="اكتب رقم العملية أو جزءاً من العنوان" oninput="renderSmartReport()"></div>
+ </div>
+ <div id="reportSummary" class="note" style="margin:8px 0"></div><div id="reportOutput" class="tablewrap" style="max-height:48vh;overflow:auto"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button onclick="printSmartReport()">طباعة التقرير الحالي</button><button class="secondary" onclick="exportSmartReport()">تصدير التقرير CSV</button><button class="secondary" onclick="clearSmartReportFilters()">مسح التصفية</button></div>
+</dialog>
+<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
+}
+function getVisibleRows(){const s=data[current],q=document.getElementById("search").value.trim().toLowerCase();return s.rows.map((r,i)=>({r,i})).filter(x=>!q||x.r.some(v=>String(v??"").toLowerCase().includes(q)));}
+function chooseFilteredPrint(){
+ const old=document.getElementById("printChoice");if(old)old.remove();
+ const overlay=document.createElement("div");overlay.id="printChoice";
+ overlay.style.cssText="position:fixed;inset:0;background:#0009;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px";
+ overlay.innerHTML=`<div dir="rtl" style="background:#fff;color:#172033;border-radius:14px;padding:22px;width:min(92vw,380px);box-shadow:0 12px 40px #0005;text-align:center"><h3 style="margin:0 0 8px;font-size:21px">اختر نوع الطباعة</h3><p style="margin:0 0 18px;color:#596579">ماذا تريد أن تطبع من نتائج التصفية؟</p><button id="choiceList" style="width:100%;padding:13px;margin:5px 0;border:0;border-radius:8px;background:#17365d;color:white;font-size:17px">طباعة قائمة</button><button id="choiceLabels" style="width:100%;padding:13px;margin:5px 0;border:0;border-radius:8px;background:#9b742e;color:white;font-size:17px">طباعة ملصقات</button><button id="choiceCancel" style="width:100%;padding:10px;margin-top:7px;border:1px solid #ccd2dc;border-radius:8px;background:#f4f6f8;color:#333;font-size:15px">إلغاء</button></div>`;
+ document.body.appendChild(overlay);
+ document.getElementById("choiceList").onclick=()=>{overlay.remove();printList(true)};
+ document.getElementById("choiceLabels").onclick=()=>{overlay.remove();chooseLabelSize("filtered")};
+ document.getElementById("choiceCancel").onclick=()=>overlay.remove();
+ overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove()});
+}
+function printList(filtered){
+ const s=data[current],items=filtered?getVisibleRows():s.rows.map((r,i)=>({r,i}));
+ if(!items.length){alert("لا توجد سجلات للطباعة.");return;}
+ const title=filtered?"نتائج التصفية — "+items.length+" سجل": "القائمة الكاملة — "+items.length+" سجل";
+ const headers=s.headers;
+ const rows=items.map(x=>"<tr>"+headers.map((h,j)=>"<td>"+esc(x.r[j]??"")+"</td>").join("")+"</tr>").join("");
+ openPrintWindow('<h2 class="print-heading">'+esc(s.name)+' — '+esc(title)+'</h2><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table>',false);
+}
+function buildLabel(r, qrScope="box"){
+ const s=data[current], headers=s.headers;
+ const pick=(names)=>{const j=headers.findIndex(h=>names.some(n=>h.includes(n)));return j>=0?(r[j]??""):""};
+ const operation=pick(["رقم العملية"]);
+ const title=pick(["عنوان العملية","اسم العملية","عنوان المشروع"]);
+ const contractor=pick(["المتعامل المتعاقد","المقاولة","المتعامل","المنجز"]);
+ const boxNo=pick(["رقم العلبة"])||"غير محدد";
+ // التاريخ قد يكون حقلاً مستقلاً أو مذكوراً داخل بيانات الصفقة/العقد.
+ let date=pick(["تاريخ العملية","تاريخ الصفقة","التاريخ"]);
+ if(!date){
+   const source=String(pick(["رقم العقد","الصفقة","الاتفاقية","دفتر الشروط"])||"");
+   const m=source.match(/(?:بتاريخ\s*)?(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{4}[\/.-]\d{1,2}[\/.-]\d{1,2}|\d{1,2}\s+(?:جانفي|فيفري|مارس|أفريل|ماي|جوان|جويلية|أوت|سبتمبر|أكتوبر|نوفمبر|ديسمبر)\s+\d{4})/i);
+   date=m?m[1]:"غير محدد";
+ }
+ const fields=[['رقم العملية',operation],['عنوان العملية',title],['المقاولة',contractor],['التاريخ',date]];
+ const html=fields.map(([h,v])=>`<div class="label-field"><div class="label-heading">${esc(h)}</div><div class="label-value">${esc(v)||"—"}</div></div>`).join('');
+ // ملصق العلبة يحمل كل محتوياتها؛ أما ملصق الورقة A4/A5 فيحمل بيانات الملف المعني فقط.
+ const boxIndex=headers.findIndex(h=>String(h).includes('رقم العلبة'));
+ const boxRows=boxIndex<0?[]:s.rows.filter(row=>String(row[boxIndex]??'').trim()===String(boxNo).trim());
+ const usefulHeaders=headers.map((h,j)=>({h:String(h||'').trim(),j})).filter(x=>x.h);
+ let lines;
+ if(qrScope==="record"){
+   lines=['جرد الأرشيف','بيانات الملف','رقم العلبة: '+boxNo,'----------------'];
+   usefulHeaders.forEach(({h,j})=>{const v=String(r[j]??'').trim();if(v)lines.push(h+': '+v)});
+   lines.push('----------------');
+ }else{
+   lines=['جرد الأرشيف','محتويات العلبة','رقم العلبة: '+boxNo,'عدد السجلات في العلبة: '+boxRows.length,'----------------'];
+   boxRows.forEach((row,i)=>{
+     lines.push('السجل '+(i+1));
+     usefulHeaders.forEach(({h,j})=>{const v=String(row[j]??'').trim();if(v)lines.push(h+': '+v)});
+     lines.push('----------------');
+   });
+ }
+ let payload=lines.join('\n');
+ let qrImage='',qrCaption=qrScope==="record"?'امسح لعرض بيانات هذا الملف':'امسح لعرض محتويات العلبة';
+ try{
+   // حد احتياطي لحجم QR؛ لا ننشئ رمزاً ناقصاً بصمت إذا كانت البيانات أكبر من السعة.
+   const qr=new ArchiveQR(-1,0);qr.addData(payload);qr.make();
+   const n=qr.getModuleCount(),scale=5,quiet=4,size=(n+quiet*2)*scale;
+   const cv=document.createElement('canvas');cv.width=size;cv.height=size;
+   const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,size,size);cx.fillStyle='#000';
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))cx.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
+   qrImage=cv.toDataURL('image/png');
+ }catch(e){
+   console.warn('تعذر تضمين كل محتويات العلبة في QR؛ حجم بيانات العلبة يتجاوز سعة الرمز.',e);
+   qrCaption='بيانات العلبة كثيرة؛ راجع سجل العلبة داخل التطبيق';
+ }
+ return `<section class="label-sheet"><div class="label-fields">${html}</div><div class="label-footer">${qrImage?`<div class="label-qr-wrap"><img class="label-qr" src="${qrImage}" alt="QR محتويات العلبة"><div class="label-qr-caption">${qrCaption}</div></div>`:`<div class="label-qr-wrap" style="font-size:8pt;color:#8b1e1e">${qrCaption}</div>`}<div class="label-box-number"><div class="label-heading">رقم العلبة</div><div class="label-value">${esc(boxNo)}</div></div></div></section>`;
+}
+function chooseLabelSize(mode){
+ const old=document.getElementById("labelSizeChoice");if(old)old.remove();
+ const overlay=document.createElement("div");overlay.id="labelSizeChoice";
+ overlay.style.cssText="position:fixed;inset:0;background:#0009;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px";
+ overlay.innerHTML=`<div dir="rtl" style="background:#fff;color:#172033;border-radius:14px;padding:22px;width:min(92vw,400px);box-shadow:0 12px 40px #0005;text-align:center"><h3 style="margin:0 0 8px;font-size:21px">اختر حجم الملصق</h3><p style="margin:0 0 16px;color:#596579">حدد نوع الملصق قبل الطباعة</p><button id="sizeBox" style="width:100%;padding:13px;margin:5px 0;border:0;border-radius:8px;background:#17365d;color:white;font-size:17px">ملصق علبة — 10 × 17 سم كحد أقصى</button><button id="sizeA4" style="width:100%;padding:13px;margin:5px 0;border:0;border-radius:8px;background:#9b742e;color:white;font-size:17px">ملصق ورقة — A4</button><button id="sizeA5" style="width:100%;padding:13px;margin:5px 0;border:0;border-radius:8px;background:#52677f;color:white;font-size:17px">ملصق ورقة — نصف A4 (A5)</button><button id="sizeCancel" style="width:100%;padding:10px;margin-top:7px;border:1px solid #ccd2dc;border-radius:8px;background:#f4f6f8;color:#333;font-size:15px">إلغاء</button></div>`;
+ document.body.appendChild(overlay);
+ const run=size=>{overlay.remove();if(mode==="filtered")printFilteredLabels(size);else printLabel(mode,size)};
+ document.getElementById("sizeBox").onclick=()=>run("box");
+ document.getElementById("sizeA4").onclick=()=>run("a4");
+ document.getElementById("sizeA5").onclick=()=>run("a5");
+ document.getElementById("sizeCancel").onclick=()=>overlay.remove();
+ overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove()});
+}
+function printLabel(i,size){
+ const r=data[current].rows[i];if(!r)return;
+ chooseLabelSizeSingle(i);
+}
+function chooseLabelSizeSingle(i){
+ // The single-record button uses the same size selector as batch printing.
+ const old=document.getElementById("labelSizeChoice");if(old)old.remove();
+ const overlay=document.createElement("div");overlay.id="labelSizeChoice";overlay.style.cssText="position:fixed;inset:0;background:#0009;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px";
+ overlay.innerHTML=`<div dir="rtl" style="background:#fff;color:#172033;border-radius:14px;padding:22px;width:min(92vw,400px);text-align:center"><h3>اختر حجم الملصق</h3><button id="sizeBox" style="width:100%;padding:12px;margin:5px 0">ملصق علبة — 10 × 17 سم</button><button id="sizeA4" style="width:100%;padding:12px;margin:5px 0">ورقة A4</button><button id="sizeA5" style="width:100%;padding:12px;margin:5px 0">نصف A4 (A5)</button><button id="sizeCancel" style="width:100%;padding:10px;margin-top:6px">إلغاء</button></div>`;
+ document.body.appendChild(overlay);
+ const run=size=>{overlay.remove();openPrintWindow(buildLabel(data[current].rows[i],size==="box"?"box":"record"),true,size)};
+ document.getElementById("sizeBox").onclick=()=>run("box");document.getElementById("sizeA4").onclick=()=>run("a4");document.getElementById("sizeA5").onclick=()=>run("a5");document.getElementById("sizeCancel").onclick=()=>overlay.remove();
+}
+function printFilteredLabels(size){
+ const items=getVisibleRows();
+ if(!items.length){alert("لا توجد سجلات مطابقة لطباعة الملصقات.");return;}
+ const perPage=size==="box"?3:size==="a5"?2:1;
+ const labels=items.map(x=>buildLabel(x.r,size==="box"?"box":"record"));
+ let pages="";
+ for(let i=0;i<labels.length;i+=perPage){pages+=`<div class="print-page ${size}-batch">${labels.slice(i,i+perPage).join("")}</div>`;}
+ const content=`<h2 class="batch-heading">ملصقات الملفات — ${items.length} ملصق</h2>`+pages;
+ openPrintWindow(content,true,size);
+}
+function openPrintWindow(content,isLabel,labelSize){
+ const w=window.open("","_blank");if(!w){alert("يرجى السماح بفتح النوافذ المنبثقة للطباعة.");return;}
+ const isBatch=isLabel && content.includes('print-page');
+ const pageRule=isLabel?(isBatch?(labelSize==="box"?'@page{size:A4 landscape;margin:0}':labelSize==="a5"?'@page{size:A4 landscape;margin:0}':'@page{size:A4 portrait;margin:10mm}'):(labelSize==="box"?'@page{size:100mm 170mm;margin:0}':labelSize==="a5"?'@page{size:A5 portrait;margin:0}':'@page{size:A4 portrait;margin:0}')):'@page{size:auto;margin:10mm}';
+ let labelRule='';
+ if(isLabel && isBatch){
+   if(labelSize==="box") labelRule='.print-page{width:297mm;height:210mm;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,95mm);grid-template-rows:170mm;gap:2mm;align-content:center;justify-content:center;page-break-after:always;break-after:page;overflow:hidden}.print-page:last-child{page-break-after:auto;break-after:auto}.label-sheet{width:95mm;height:170mm;box-sizing:border-box;padding:4mm;margin:0;border:2px solid #111;overflow:hidden;display:flex;flex-direction:column;page-break: auto;break-inside:avoid}.label-box-number{margin-top:auto}.label-fields{grid-template-columns:1fr;gap:2mm}.label-field{min-height:0;padding:2mm}.label-heading{font-size:10pt;margin-bottom:1mm}.label-value{font-size:9pt;line-height:1.2}.label-title{font-size:15pt;margin-bottom:3mm;padding-bottom:2mm}.label-box-number{font-size:12pt;padding:2mm;margin-bottom:2mm}.label-qr{width:25mm;height:25mm}.label-qr-caption{font-size:6pt}';
+   else if(labelSize==="a5") labelRule='.print-page{width:297mm;height:210mm;box-sizing:border-box;display:grid;grid-template-columns:repeat(2,148.5mm);grid-template-rows:210mm;gap:0;page-break-after:always;break-after:page;overflow:hidden}.print-page:last-child{page-break-after:auto;break-after:auto}.label-sheet{width:148.5mm;height:210mm;box-sizing:border-box;padding:6mm;margin:0;border:2px solid #111;overflow:hidden;display:flex;flex-direction:column;page-break: auto;break-inside:avoid}.label-box-number{margin-top:auto}';
+   else labelRule='.print-page{width:190mm;min-height:277mm;box-sizing:border-box;display:block;page-break-after:always;break-after:page}.print-page:last-child{page-break-after:auto;break-after:auto}.label-sheet{width:190mm;min-height:277mm;box-sizing:border-box;padding:8mm;margin:0;border:2px solid #111;display:flex;flex-direction:column}.label-box-number{margin-top:auto}';
+ } else if(isLabel){labelRule=labelSize==="box"?'.label-sheet{width:100mm;height:170mm;max-width:none;box-sizing:border-box;padding:4mm;overflow:hidden;display:flex;flex-direction:column}.label-box-number{margin-top:auto}.label-fields{grid-template-columns:1fr;gap:2mm}.label-field{min-height:0;padding:2mm}.label-heading{font-size:11pt;margin-bottom:1mm}.label-value{font-size:10pt;line-height:1.25}.label-title{font-size:16pt;margin-bottom:3mm;padding-bottom:2mm}.label-box-number{font-size:13pt;padding:2mm;margin-bottom:2mm}':labelSize==="a5"?'.label-sheet{width:148mm;height:210mm;max-width:none;box-sizing:border-box;padding:6mm;display:flex;flex-direction:column}.label-box-number{margin-top:auto}':'.label-sheet{width:190mm;min-height:277mm;max-width:none;box-sizing:border-box;padding:8mm;display:flex;flex-direction:column}.label-box-number{margin-top:auto}';}
+ w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>طباعة جرد الأرشيف</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:12mm;color:#111}h2{text-align:center;font-size:16px;margin:0 0 12px}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:9pt}th,td{border:1px solid #333;padding:5px;text-align:right;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}th{background:#eee}.batch-heading{text-align:center;font-size:15pt;margin:0 0 8mm}.label-sheet{border:3px solid #111;border-radius:8px;padding:7mm;margin:0 auto;page-break-before:always;break-before:page;page-break-after:always;break-after:page;max-width:190mm}.label-sheet:first-of-type{page-break-before:auto;break-before:auto}.label-sheet:last-child{page-break-after:auto}.label-title{text-align:center;font-size:25pt;font-weight:900;margin:0 0 7mm;padding-bottom:4mm;border-bottom:2px solid #111}.label-footer{display:flex;align-items:flex-end;justify-content:space-between;gap:4mm;margin-top:auto}.label-qr-wrap{text-align:center;flex:0 0 auto}.label-qr{width:29mm;height:29mm;object-fit:contain;display:block}.label-qr-caption{font-size:7pt;font-weight:700;margin-top:1mm}.label-box-number{text-align:center;font-size:21pt;font-weight:900;border:3px solid #000;border-radius:6px;padding:3mm;margin:5mm 0 0;break-inside:avoid;flex:1}.label-box-number .label-heading{font-size:17pt;font-weight:900;text-decoration:none;margin-bottom:2mm}.label-box-number .label-value{font-size:24pt;font-weight:900;line-height:1.15}.label-fields{display:grid;grid-template-columns:1fr;gap:3mm}.label-field{border:1.8px solid #222;border-radius:5px;padding:3mm;min-height:23mm;break-inside:avoid}.label-heading{font-size:15pt;font-weight:900;margin-bottom:2mm;text-decoration:underline;text-underline-offset:3px}.label-value{font-size:14pt;font-weight:700;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}'+pageRule+labelRule+'@media print{body{margin:0}.batch-heading{display:none}}@media(max-width:650px){.label-fields{grid-template-columns:1fr}}</style></head><body>'+content+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),350);
+}
+
+
+
+
+
+function reportColumnIndex(headers,patterns){return headers.findIndex(h=>patterns.some(p=>p.test(String(h||''))))}
+function reportYearOf(value){const m=String(value??'').match(/(?:19|20)\d{2}/);return m?m[0]:''}
+function reportUnique(values){return [...new Set(values.map(v=>String(v??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'))}
+function fillReportSelect(id,values,allLabel){const el=document.getElementById(id),old=el.value;el.innerHTML=`<option value="">${allLabel}</option>`+values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');if(values.includes(old))el.value=old}
+function openSmartReports(){const s=data[current],h=s.headers;const yi=reportColumnIndex(h,[/تاريخ/,/date/i]),ci=reportColumnIndex(h,[/مقاول/,/مؤسسة/,/شركة/,/متعاقد/,/منجز/,/contractor/i]),bi=h.indexOf('رقم العلبة');
+ fillReportSelect('reportYear',reportUnique(s.rows.map(r=>yi>=0?reportYearOf(r[yi]):r.map(reportYearOf).find(Boolean)||'')),'كل السنوات');
+ fillReportSelect('reportContractor',reportUnique(s.rows.map(r=>ci>=0?r[ci]:'')),'كل المقاولات');
+ fillReportSelect('reportBox',reportUnique(s.rows.map(r=>bi>=0?r[bi]:'')),'كل العلب');
+ smartReportsDialog.showModal();renderSmartReport();}
+function getSmartReportRows(){const s=data[current],h=s.headers,yi=reportColumnIndex(h,[/تاريخ/,/date/i]),ci=reportColumnIndex(h,[/مقاول/,/مؤسسة/,/شركة/,/متعاقد/,/منجز/,/contractor/i]),bi=h.indexOf('رقم العلبة');const year=document.getElementById('reportYear').value,contractor=document.getElementById('reportContractor').value,box=document.getElementById('reportBox').value,q=document.getElementById('reportQuery').value.trim().toLocaleLowerCase();return s.rows.map((r,i)=>({r,i})).filter(({r})=>(!year||((yi>=0?reportYearOf(r[yi]):r.map(reportYearOf).find(Boolean)||'')===year))&&(!contractor||(ci>=0&&String(r[ci]??'').trim()===contractor))&&(!box||(bi>=0&&String(r[bi]??'').trim()===box))&&(!q||r.some((v,j)=>{const head=String(h[j]||'');return /رقم العملية|رقم الصفقة|رقم العقد|عنوان|موضوع|اسم المشروع/i.test(head)&&String(v??'').toLocaleLowerCase().includes(q)})));}
+function renderSmartReport(){if(!document.getElementById('smartReportsDialog')?.open)return;const s=data[current],rows=getSmartReportRows(),bi=s.headers.indexOf('رقم العلبة');const boxCount=new Set(rows.map(x=>String(bi>=0?x.r[bi]:'').trim()).filter(Boolean)).size;document.getElementById('reportSummary').textContent=`عدد الملفات: ${rows.length} من ${s.rows.length} — عدد العلب ضمن النتائج: ${boxCount} — النتائج محفوظة محلياً`;
+ if(!rows.length){document.getElementById('reportOutput').innerHTML='<div class="empty">لا توجد نتائج مطابقة للتصفية المحددة.</div>';return}
+ let html='<table><thead><tr>'+s.headers.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr></thead><tbody>';for(const x of rows)html+='<tr>'+s.headers.map((_,j)=>`<td>${esc(x.r[j]??'')}</td>`).join('')+'</tr>';document.getElementById('reportOutput').innerHTML=html+'</tbody></table>';
+}
+function clearSmartReportFilters(){['reportYear','reportContractor','reportBox'].forEach(id=>document.getElementById(id).value='');document.getElementById('reportQuery').value='';renderSmartReport()}
+function printSmartReport(){const s=data[current],rows=getSmartReportRows();if(!rows.length){alert('لا توجد نتائج للطباعة');return}const body=rows.map(x=>'<tr>'+s.headers.map((_,j)=>`<td>${esc(x.r[j]??'')}</td>`).join('')+'</tr>').join('');const w=window.open('','_blank');if(!w){alert('اسمح بفتح نافذة الطباعة ثم أعد المحاولة');return}w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير جرد الأرشيف</title><style>body{font-family:Tahoma,Arial;margin:15mm}h2{text-align:center}table{border-collapse:collapse;width:100%;font-size:10pt}th,td{border:1px solid #333;padding:6px;text-align:right;vertical-align:top}th{background:#eee}</style><h2>تقرير جرد الأرشيف</h2><p>عدد الملفات: ${rows.length}</p><table><thead><tr>${s.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)}
+function exportSmartReport(){const s=data[current],rows=getSmartReportRows();if(!rows.length){alert('لا توجد نتائج للتصدير');return}const all=[s.headers,...rows.map(x=>x.r)];const csv='\uFEFF'+all.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='archive-report.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+
+function getUnassignedRecordRows(){
+ const s=data[current],bi=s.headers.indexOf('رقم العلبة');
+ return s.rows.map((row,index)=>({row,index})).filter(x=>bi<0||!String(x.row[bi]??'').trim());
+}
+function openUnassignedRecords(){renderUnassignedRecords();unassignedDialog.showModal()}
+function renderUnassignedRecords(){
+ const s=data[current],rows=getUnassignedRecordRows();
+ document.getElementById('unassignedSummary').textContent=`${rows.length} سجل دون رقم علبة — إجمالي السجلات: ${s.rows.length}`;
+ const el=document.getElementById('unassignedList');
+ if(!rows.length){el.innerHTML='<div class="empty">ممتاز! جميع السجلات لديها رقم علبة.</div>';return}
+ const titleIdx=s.headers.findIndex(h=>/عنوان|موضوع|اسم المشروع|اسم العقد/i.test(h));
+ const idIdx=s.headers.findIndex(h=>/رقم العملية|رقم المشروع|رقم العقد|رقم الصفقة/i.test(h));
+ el.innerHTML=rows.map((x,n)=>{const title=titleIdx>=0?x.row[titleIdx]:'',code=idIdx>=0?x.row[idIdx]:'';return `<div class="card" style="margin:8px 0;padding:12px"><div><b>السجل رقم ${x.index+1}</b><div class="sub">${code?'الرقم: '+esc(code)+' — ':''}${title?esc(title):'بدون عنوان واضح'}</div></div><div class="formgrid" style="display:grid;grid-template-columns:minmax(130px,1fr) minmax(130px,1fr);gap:8px;margin-top:9px"><div class="field"><label>رقم العلبة</label><input id="assign_box_${x.index}" placeholder="مثال: 001" list="knownBoxNumbers"></div><div class="field" style="display:flex;align-items:end"><button onclick="assignRecordBox(${x.index})">حفظ رقم العلبة</button></div></div></div>`}).join('')+`<datalist id="knownBoxNumbers">${[...new Set(s.rows.map(r=>String(r[s.headers.indexOf('رقم العلبة')]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar',{numeric:true})).map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist>`;
+}
+function assignRecordBox(rowIndex){
+ const s=data[current],bi=s.headers.indexOf('رقم العلبة');
+ if(rowIndex<0||rowIndex>=s.rows.length)return;
+ const input=document.getElementById('assign_box_'+rowIndex),box=input?.value.trim();
+ if(!box){alert('أدخل رقم العلبة أولاً.');return}
+ if(bi<0){s.headers.push('رقم العلبة');s.rows.forEach(r=>r.push(''));}
+ const col=s.headers.indexOf('رقم العلبة');s.rows[rowIndex][col]=box;
+ logAudit('إسناد رقم علبة',`السجل ${rowIndex+1} ← العلبة ${box}`);
+ localStorage.setItem(KEY,JSON.stringify(data));render();renderUnassignedRecords();
+}
+
+const BOX_STOCKTAKE_KEY='archive_box_stocktake_v1';
+let boxStocktake=(()=>{try{return JSON.parse(localStorage.getItem(BOX_STOCKTAKE_KEY)||'[]')}catch(e){return []}})();
+function getBoxStocktakeRows(){
+ const s=data[current],bi=s.headers.indexOf('رقم العلبة'),groups=new Map();
+ if(bi<0)return [];
+ s.rows.forEach((r,i)=>{const no=String(r[bi]??'').trim();if(!no)return;if(!groups.has(no))groups.set(no,[]);groups.get(no).push(i)});
+ return [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar',{numeric:true})).map(([box,ids])=>({box,expected:ids.length,ids,last:boxStocktake.filter(x=>x.sheet===s.name&&x.box===box).sort((a,b)=>(b.id||0)-(a.id||0))[0]}));
+}
+function openBoxStocktake(){
+ const rows=getBoxStocktakeRows(),unassigned=data[current].rows.filter(r=>{const i=data[current].headers.indexOf('رقم العلبة');return i<0||!String(r[i]??'').trim()}).length;
+ document.getElementById('stocktakeSummary').textContent=`${rows.length} علبة مسجلة — ${unassigned} ملف دون رقم علبة`;
+ document.getElementById('stocktakeList').innerHTML=rows.length?rows.map((x,i)=>{const last=x.last,actual=last?.actual??'';let status=last?Number(actual)===x.expected?'مطابق':'يوجد اختلاف':'لم تتم المطابقة';return `<div class="card" style="margin:8px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>العلبة ${esc(x.box)}</b><span class="sub">المسجل: ${x.expected} ملف</span></div><div class="formgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px"><div class="field"><label>العدد الفعلي داخل العلبة</label><input type="number" min="0" step="1" id="stock_actual_${i}" value="${actual}" placeholder="أدخل العدد"></div><div class="field"><label>ملاحظات الجرد</label><input id="stock_note_${i}" value="${esc(last?.note||'')}" placeholder="مثلاً ملف ناقص أو زائد"></div></div><div class="sub" style="margin-top:6px">آخر نتيجة: ${esc(status)}${last?' — '+esc(last.date||''):''}</div><button style="margin-top:8px" onclick="saveBoxStocktake(${i})">حفظ المطابقة</button></div>`}).join(''):'<div class="empty">لا توجد علب لها أرقام مسجلة. أضف رقم العلبة إلى السجلات أولاً.</div>';
+ window.__stocktakeRows=rows;stocktakeDialog.showModal();
+}
+function saveBoxStocktake(i){
+ const x=(window.__stocktakeRows||[])[i];if(!x)return;
+ const raw=document.getElementById('stock_actual_'+i).value;if(raw===''||!Number.isInteger(Number(raw))||Number(raw)<0){alert('أدخل العدد الفعلي كعدد صحيح غير سالب.');return}
+ const actual=Number(raw),note=document.getElementById('stock_note_'+i).value.trim(),date=new Date().toISOString().slice(0,10);
+ boxStocktake.unshift({id:Date.now(),sheet:data[current].name,box:x.box,expected:x.expected,actual,difference:actual-x.expected,note,date});
+ localStorage.setItem(BOX_STOCKTAKE_KEY,JSON.stringify(boxStocktake));logAudit('مطابقة جرد علبة',`العلبة ${x.box}: المسجل ${x.expected} — الفعلي ${actual} — الفرق ${actual-x.expected}`);
+ openBoxStocktake();
+}
+function stocktakeReportRows(){
+ const status=document.getElementById('stocktakeStatusFilter')?.value||'all',q=(document.getElementById('stocktakeBoxFilter')?.value||'').trim().toLocaleLowerCase();
+ return getBoxStocktakeRows().map(x=>{const last=x.last;let state='pending',label='لم تتم المطابقة',actual='',difference='';if(last){actual=Number(last.actual);difference=actual-x.expected;if(difference===0){state='matched';label='مطابق'}else if(difference<0){state='short';label='نقص'}else{state='over';label='زيادة'}}return {...x,state,label,actual,difference,date:last?.date||'',note:last?.note||''}}).filter(x=>(status==='all'||x.state===status)&&(!q||x.box.toLocaleLowerCase().includes(q)));
+}
+function openStocktakeReport(){document.getElementById('stocktakeStatusFilter').value='all';document.getElementById('stocktakeBoxFilter').value='';renderStocktakeReport();stocktakeReportDialog.showModal()}
+function renderStocktakeReport(){
+ const rows=stocktakeReportRows(),counts={matched:0,short:0,over:0,pending:0};getBoxStocktakeRows().forEach(x=>{const l=x.last;if(!l)counts.pending++;else if(Number(l.actual)===x.expected)counts.matched++;else if(Number(l.actual)<x.expected)counts.short++;else counts.over++});
+ document.getElementById('stocktakeReportSummary').textContent=`العلب: ${getBoxStocktakeRows().length} — مطابق: ${counts.matched} — ناقص: ${counts.short} — زائد: ${counts.over} — لم يجرد: ${counts.pending} — المعروض: ${rows.length}`;
+ const el=document.getElementById('stocktakeReportOutput');if(!rows.length){el.innerHTML='<div class="empty">لا توجد علب ضمن حالة التصفية المحددة.</div>';return}
+ el.innerHTML='<table style="width:100%;border-collapse:collapse"><thead><tr><th>رقم العلبة</th><th>المسجل</th><th>الفعلي</th><th>الفرق</th><th>الحالة</th><th>تاريخ الجرد</th><th>ملاحظات</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${esc(x.box)}</td><td>${x.expected}</td><td>${x.actual===''?'—':x.actual}</td><td>${x.difference===''?'—':x.difference>0?'+'+x.difference:x.difference}</td><td>${x.label}</td><td>${esc(x.date)}</td><td>${esc(x.note)}</td></tr>`).join('')+'</tbody></table>';
+}
+function stocktakeReportExportRows(){return [['رقم العلبة','العدد المسجل','العدد الفعلي','الفرق','الحالة','تاريخ الجرد','ملاحظات'],...stocktakeReportRows().map(x=>[x.box,x.expected,x.actual,x.difference,x.label,x.date,x.note])]}
+function exportStocktakeReportCSV(){const rows=stocktakeReportExportRows();if(rows.length===1){alert('لا توجد نتائج للتصدير.');return}const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='archive-stocktake-differences.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function printStocktakeReport(){const rows=stocktakeReportRows();if(!rows.length){alert('لا توجد نتائج للطباعة.');return}const body=rows.map(x=>`<tr><td>${esc(x.box)}</td><td>${x.expected}</td><td>${x.actual===''?'—':x.actual}</td><td>${x.difference===''?'—':x.difference>0?'+'+x.difference:x.difference}</td><td>${x.label}</td><td>${esc(x.date)}</td><td>${esc(x.note)}</td></tr>`).join('');const w=window.open('','_blank');if(!w){alert('اسمح بفتح نافذة الطباعة ثم أعد المحاولة.');return}w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير فروقات الجرد</title><style>body{font-family:Tahoma,Arial;margin:12mm}h2{text-align:center}table{border-collapse:collapse;width:100%;font-size:10pt}th,td{border:1px solid #333;padding:6px;text-align:right}th{background:#eee}</style><h2>تقرير فروقات الجرد الفعلي</h2><p>تاريخ التقرير: ${new Date().toLocaleDateString('ar-DZ')} — عدد العلب المعروضة: ${rows.length}</p><table><thead><tr><th>رقم العلبة</th><th>المسجل</th><th>الفعلي</th><th>الفرق</th><th>الحالة</th><th>تاريخ الجرد</th><th>ملاحظات</th></tr></thead><tbody>${body}</tbody></table></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)}
+
+function exportStocktakeCSV(){
+ const rows=getBoxStocktakeRows();if(!rows.length){alert('لا توجد علب لتصديرها.');return}
+ const out=[['رقم العلبة','العدد المسجل','العدد الفعلي في آخر مطابقة','الفرق','تاريخ المطابقة','ملاحظات'],...rows.map(x=>[x.box,x.expected,x.last?.actual??'',x.last?(Number(x.last.actual)-x.expected):'',x.last?.date||'',x.last?.note||''])];
+ const csv='\uFEFF'+out.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='archive-box-stocktake.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+render();
+</script></body></html>
